@@ -478,6 +478,16 @@
     .range-row input { flex: 1; margin: 0; padding: 0; accent-color: var(--primary); }
     .sheet .modal { max-height: 85dvh; overflow: auto; }
 
+    #fitSettings button.selected { border-color: var(--primary); border-width: 2px; }
+    /* تعبئة الشاشة: الصفحة تأخذ كل المساحة، والأشرطة تطلع فوقها عند الضغط */
+    body.filling .pdf-stage, body.theme-sepia.filling .pdf-stage { padding: 0; }
+    body.filling .page-wrapper { border-radius: 0; box-shadow: none; }
+    body.filling .reader-bar, body.filling .pdf-nav { position: absolute; left: 0; right: 0; z-index: 30; background: var(--surface); }
+    body.filling .reader-bar { top: 0; }
+    body.filling .pdf-nav { bottom: 0; }
+    body.theme-sepia.filling .pdf-nav { left: 50%; right: auto; bottom: 0; transform: translateX(-50%); background: #3f3326; white-space: nowrap; }
+    body.theme-dark.filling .page-wrapper { background: #000; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -660,9 +670,13 @@
         <button id="fullScreenBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /> </svg><span>ملء الشاشة</span></button>
       </div>
       <div class="more-row">
-        <button id="fitBtn" class="secondary"></button>
         <button id="cropBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 2v14a2 2 0 0 0 2 2h14" /> <path d="M18 22V8a2 2 0 0 0-2-2H2" /> </svg><span>قص الهوامش</span></button>
         <button id="pageNoteBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg><span>ملاحظة</span></button>
+      </div>
+      <div id="fitSettings" class="more-row">
+        <button class="secondary" data-fit="page">صفحة كاملة</button>
+        <button class="secondary" data-fit="fill">تعبئة الشاشة</button>
+        <button class="secondary" data-fit="width">ملء العرض</button>
       </div>
       <div id="rulerSettings">
         <strong>مسطرة القراءة</strong>
@@ -830,7 +844,7 @@
       if (!note) return;
       currentReaderMode = "article";
       enterReading();
-      document.getElementById("fitBtn").classList.add("hidden");
+      document.body.classList.remove("filling");
       setPdfButtons(false);
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
@@ -852,17 +866,22 @@
     let pdfZoom = 1.0; // مضاعف نسبي لملاءمة الشاشة
     const articleViewer = document.getElementById("articleViewer");
 
-    let fitMode = localStorage.getItem("maktabati_fit") || "page"; // page | width
-    const fitBtn = document.getElementById("fitBtn");
-    function updateFitBtn() { fitBtn.innerHTML = fitMode === "page" ? '<svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m18 8 4 4-4 4" /> <path d="M2 12h20" /> <path d="m6 8-4 4 4 4" /> </svg><span>ملء العرض</span>' : '<svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> </svg><span>صفحة كاملة</span>'; }
-    updateFitBtn();
-    fitBtn.onclick = () => {
-      fitMode = fitMode === "page" ? "width" : "page";
+    let fitMode = localStorage.getItem("maktabati_fit") || "page"; // page | fill | width
+    function syncFitUi() {
+      document.querySelectorAll("[data-fit]").forEach(b => b.classList.toggle("selected", b.dataset.fit === fitMode));
+      const filling = fitMode === "fill" && currentReaderMode === "pdf" && document.body.classList.contains("is-reading");
+      document.body.classList.toggle("filling", filling);
+    }
+    document.querySelectorAll("[data-fit]").forEach(b => b.onclick = () => {
+      fitMode = b.dataset.fit;
       localStorage.setItem("maktabati_fit", fitMode);
       pdfZoom = 1.0;
-      updateFitBtn();
-      rerender();
-    };
+      syncFitUi();
+      document.body.classList.toggle("bars-hidden", fitMode === "fill" || document.body.classList.contains("theme-dark"));
+      moreModal.classList.add("hidden");
+      if (fitMode === "fill") showToast("اضغط وسط الصفحة لإظهار الأزرار");
+      scheduleRerender();
+    });
 
     function rerender() {
       if (currentReaderMode === "pdf" && pdfDoc && !readerView.classList.contains("hidden")) renderPdfPage(pdfPageNum);
@@ -913,7 +932,7 @@
     }
     function leaveReading() {
       if (immersive) setImmersive(false);
-      document.body.classList.remove("is-reading", "bars-hidden");
+      document.body.classList.remove("is-reading", "bars-hidden", "filling");
     }
     articleViewer.addEventListener("click", toggleBars);
 
@@ -1684,36 +1703,47 @@
       }
       if (seq !== renderSeq) return;
 
-      const crop = cropOn ? await findContentBox(page) : { x: 0, y: 0, w: 1, h: 1 };
+      const fill = fitMode === "fill";
+      const crop = cropOn || fill ? await findContentBox(page) : { x: 0, y: 0, w: 1, h: 1 };
       if (seq !== renderSeq) return;
 
       // "الصفحة": كاملة داخل الشاشة بدون تمرير. "العرض": بعرض الشاشة
       const stage = document.getElementById("pdfStage");
-      const availW = Math.max(200, stage.clientWidth - 16);
-      const availH = Math.max(200, stage.clientHeight - 16);
+      const availW = Math.max(200, stage.clientWidth - (fill ? 0 : 16));
+      const availH = Math.max(200, stage.clientHeight - (fill ? 0 : 16));
       const baseViewport = page.getViewport({ scale: 1 });
       let fitScale = availW / (baseViewport.width * crop.w);
       if (fitMode === "page") fitScale = Math.min(fitScale, availH / (baseViewport.height * crop.h));
+      let scaleX = fitScale, scaleY = fitScale;
+      if (fill) {
+        const sx = availW / (baseViewport.width * crop.w), sy = availH / (baseViewport.height * crop.h);
+        const base = Math.min(sx, sy);
+        scaleX = Math.min(sx, base * 1.3);
+        scaleY = Math.min(sy, base * 1.3);
+        fitScale = Math.max(scaleX, scaleY); // نرسم بأعلى دقة ثم نضبط المقاس
+      }
       fitScale *= pdfZoom;
+      const squeezeX = fill ? scaleX * pdfZoom / fitScale : 1, squeezeY = fill ? scaleY * pdfZoom / fitScale : 1;
       const viewport = page.getViewport({ scale: fitScale });
       // حد أقصى لحجم اللوحة حتى لا تفشل على آيفون
       const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(12e6 / (viewport.width * viewport.height)));
       pdfCanvas.width = Math.floor(viewport.width * dpr);
       pdfCanvas.height = Math.floor(viewport.height * dpr);
-      pdfCanvas.style.width = Math.floor(viewport.width) + "px";
-      pdfCanvas.style.height = Math.floor(viewport.height) + "px";
+      const cssW = viewport.width * squeezeX, cssH = viewport.height * squeezeY;
+      pdfCanvas.style.width = cssW + "px";
+      pdfCanvas.style.height = cssH + "px";
 
       drawCanvas.width = pdfCanvas.width;
       drawCanvas.height = pdfCanvas.height;
 
       // اللوحتان بحجم الصفحة كاملة (حتى يبقى الرسم في مكانه)، والإطار يقص الهوامش
-      pageWrapper.style.width = Math.floor(viewport.width * crop.w) + "px";
-      pageWrapper.style.height = Math.floor(viewport.height * crop.h) + "px";
+      pageWrapper.style.width = Math.floor(cssW * crop.w) + "px";
+      pageWrapper.style.height = Math.floor(cssH * crop.h) + "px";
       for (const c of [pdfCanvas, drawCanvas]) {
         c.style.width = pdfCanvas.style.width;
         c.style.height = pdfCanvas.style.height;
-        c.style.left = -crop.x * viewport.width + "px";
-        c.style.top = -crop.y * viewport.height + "px";
+        c.style.left = -crop.x * cssW + "px";
+        c.style.top = -crop.y * cssH + "px";
       }
 
       pdfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2065,7 +2095,7 @@
       document.body.classList.remove("bars-hidden");
       scheduleRerender();
     });
-    ["fitBtn", "cropBtn", "pageNoteBtn", "fullScreenBtn"].forEach(id => document.getElementById(id).addEventListener("click", closeMore));
+    ["cropBtn", "pageNoteBtn", "fullScreenBtn"].forEach(id => document.getElementById(id).addEventListener("click", closeMore));
     document.getElementById("drawBtn").onclick = () => setTool("highlight");
     document.getElementById("noteBtn2").onclick = () => document.getElementById("pageNoteBtn").click();
     document.getElementById("findBtn").onclick = () => {
@@ -2239,7 +2269,7 @@
     document.getElementById("gotoInput").onkeydown = (e) => { if (e.key === "Enter") gotoPage(); };
 
     function setPdfButtons(show) {
-      ["cropBtn", "bookmarkBtn", "pageNoteBtn", "rulerSettings"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
+      ["cropBtn", "bookmarkBtn", "pageNoteBtn", "rulerSettings", "fitSettings"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
     }
 
     window.openBook = async (fileId, name, forcePage = null) => {
@@ -2251,7 +2281,6 @@
       rulerStart = "top";
       rulerEl.classList.add("hidden");
       enterReading();
-      fitBtn.classList.remove("hidden");
       setPdfButtons(true);
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
@@ -2264,7 +2293,8 @@
       pdfLoading.classList.remove("hidden");
       pdfLoading.textContent = "جاري تحميل الكتاب بدقة عالية...";
       setTool("select");
-      document.body.classList.toggle("bars-hidden", document.body.classList.contains("theme-dark"));
+      syncFitUi();
+      document.body.classList.toggle("bars-hidden", fitMode === "fill" || document.body.classList.contains("theme-dark"));
       if (document.body.classList.contains("theme-dark")) showToast("اضغط الصفحة للأدوات");
 
       try {

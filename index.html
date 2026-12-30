@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
   <title>مكتبتي</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M25 32c10-4 20-2 25 4 5-6 15-8 25-4v38c-10-4-20-2-25 4-5-6-15-8-25-4V32z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M50 36v38' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -19,7 +19,7 @@
     :root {
       --bg: #f6f7fb;
       --surface: #ffffff;
-      --surface-glass: rgba(255, 255, 255, 0.85);
+      --surface-glass: rgba(255, 255, 255, 0.88);
       --text: #0f172a;
       --muted: #64748b;
       --border: rgba(15, 23, 42, 0.09);
@@ -37,7 +37,7 @@
     body.theme-sepia {
       --bg: #f3ead8;
       --surface: #faf4e6;
-      --surface-glass: rgba(250, 244, 230, 0.88);
+      --surface-glass: rgba(250, 244, 230, 0.9);
       --text: #3d2c1e;
       --muted: #7c6650;
       --border: rgba(61, 44, 30, 0.12);
@@ -45,12 +45,12 @@
       --primary-soft: rgba(180, 83, 9, 0.12);
       --primary-hover: #92400e;
       --shadow: 0 10px 30px -10px rgba(61, 44, 30, 0.1);
-      --pdf-filter: sepia(0.38) brightness(0.96) contrast(0.95);
+      --pdf-filter: sepia(0.32) brightness(0.97) contrast(0.98);
     }
     body.theme-dark {
       --bg: #0b1120;
       --surface: #131c31;
-      --surface-glass: rgba(19, 28, 49, 0.82);
+      --surface-glass: rgba(19, 28, 49, 0.86);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: rgba(241, 245, 249, 0.09);
@@ -58,7 +58,7 @@
       --primary-soft: rgba(99, 102, 241, 0.16);
       --primary-hover: #818cf8;
       --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
-      --pdf-filter: invert(0.9) hue-rotate(180deg) brightness(0.92) contrast(0.92);
+      --pdf-filter: invert(0.9) hue-rotate(180deg) brightness(0.95) contrast(0.95);
     }
     * { box-sizing: border-box; font-family: 'Tajawal', system-ui, sans-serif; }
     body {
@@ -68,7 +68,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     header {
@@ -109,20 +109,21 @@
 
     button {
       background: var(--primary); color: #fff; border: none;
-      padding: 9px 15px; border-radius: 12px; cursor: pointer;
-      font-size: 0.9rem; font-weight: 700; transition: all 0.2s ease;
+      padding: 8px 14px; border-radius: 11px; cursor: pointer;
+      font-size: 0.88rem; font-weight: 700; transition: all 0.2s ease;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    button:hover { background: var(--primary-hover); transform: translateY(-1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.ghost { background: var(--primary-soft); color: var(--primary); }
     button.ghost:hover { background: var(--primary); color: #fff; }
     button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     button.secondary:hover { background: var(--bg); }
     button.danger-soft { background: var(--danger-soft); color: var(--danger); }
     button.danger-soft:hover { background: var(--danger); color: #fff; }
+    button.tool-active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    main { flex: 1; padding: 22px 18px 60px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    main { flex: 1; padding: 20px 16px 60px; max-width: 1140px; width: 100%; margin: 0 auto; }
 
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
@@ -137,7 +138,6 @@
       border-radius: 10px; font-weight: 700; font-size: 0.92rem;
     }
     .tab-btn.active { background: var(--primary); color: #fff; }
-    .tab-btn:hover:not(.active) { color: var(--text); background: var(--bg); transform: none; }
 
     .search-box { position: relative; flex: 1; max-width: 320px; min-width: 200px; }
     .search-box input {
@@ -145,18 +145,16 @@
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       font-size: 0.92rem; outline: none; box-shadow: var(--shadow);
     }
-    .search-box input:focus { border-color: var(--primary); }
     .search-box::before {
       content: "🔍"; position: absolute; right: 12px; top: 50%;
       transform: translateY(-50%); font-size: 0.85rem; opacity: 0.6;
     }
 
-    /* أزرار التصفية حسب حالة القراءة */
     .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .chip {
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
       padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 700;
-      cursor: pointer; transition: all 0.2s;
+      cursor: pointer;
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
@@ -171,7 +169,6 @@
     }
     .badge.done { background: var(--success-soft); color: var(--success); }
 
-    /* شريط متابعة القراءة */
     .continue-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 18px; margin-bottom: 22px;
@@ -186,7 +183,6 @@
     }
     .continue-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* شبكة الكتب والمقالات */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -196,16 +192,12 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
       display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .book-card:hover { transform: translateY(-3px); border-color: var(--primary); }
     .card-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
-
     .cover {
       width: 64px; height: 90px; border-radius: 10px; flex-shrink: 0;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
-      font-size: 1.35rem; color: #fff; font-weight: 800;
-      box-shadow: 0 6px 16px -4px rgba(0,0,0,0.25); background: var(--bg);
+      font-size: 1.35rem; color: #fff; font-weight: 800; background: var(--bg);
     }
     .cover img { width: 100%; height: 100%; object-fit: cover; }
     .cover.c1 { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
@@ -223,7 +215,7 @@
       width: 100%; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden;
       margin-bottom: 4px; border: 1px solid var(--border);
     }
-    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; }
     .progress-fill.done { background: var(--success); }
     .progress-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 
@@ -231,84 +223,117 @@
       display: flex; justify-content: space-between; align-items: center;
       padding-top: 12px; border-top: 1px solid var(--border); gap: 8px;
     }
-
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px;
     }
     .empty-state {
       text-align: center; padding: 48px 20px; color: var(--muted);
-      background: var(--surface); border: 1px dashed var(--border);
-      border-radius: var(--radius);
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
     }
 
-    /* قارئ PDF المدمج */
+    /* واجهة القارئ */
     .reader-container {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+      display: flex; flex-direction: column;
     }
+    body.is-fullscreen header,
+    body.is-fullscreen #mainToolbar { display: none !important; }
+    body.is-fullscreen main { padding: 0; max-width: 100%; }
+    body.is-fullscreen .reader-container { border-radius: 0; border: none; min-height: 100vh; }
+
     .reader-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
-      align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border);
-      background: var(--surface);
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+      align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: var(--surface); position: sticky; top: 0; z-index: 25;
     }
+    .reader-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
     .reader-body {
-      padding: 36px 28px; max-width: 760px; margin: 0 auto;
+      padding: 36px 28px; max-width: 780px; margin: 0 auto;
       font-family: 'Amiri', 'Tajawal', serif; font-size: 1.35rem;
       line-height: 2.1; white-space: pre-wrap;
     }
+
+    /* منصة عرض PDF + طبقة الرسم والتظليل */
     .pdf-stage {
       background: var(--bg);
-      padding: 20px 12px;
+      padding: 16px 10px 80px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 70vh;
-      overflow-x: auto;
+      min-height: 75vh;
+      overflow: auto;
+      position: relative;
+      flex: 1;
+    }
+    .page-wrapper {
+      position: relative;
+      display: inline-block;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px -10px rgba(0, 0, 0, 0.35);
+      background: #fff;
     }
     #pdfCanvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+      display: block;
       filter: var(--pdf-filter);
-      transition: filter 0.3s ease;
+      transition: filter 0.25s ease;
     }
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: auto;
+    }
+    #drawCanvas.drawing-mode {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* شريط التنقل العائم بالأسفل */
     .pdf-nav {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      justify-content: center; padding: 14px 18px;
-      border-top: 1px solid var(--border); background: var(--surface);
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.35);
+      z-index: 40;
     }
-    .page-indicator { font-weight: 700; font-size: 0.92rem; color: var(--text); min-width: 110px; text-align: center; }
+    .page-indicator { font-weight: 700; font-size: 0.88rem; color: var(--text); min-width: 96px; text-align: center; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(6px); display: flex; align-items: center;
-      justify-content: center; padding: 20px; z-index: 50;
+      justify-content: center; padding: 20px; z-index: 60;
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 24px; width: 100%; max-width: 520px;
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 520px;
       box-shadow: 0 24px 48px -12px rgba(0,0,0,0.35);
     }
-    .modal h3 { margin: 0 0 16px; font-size: 1.2rem; }
+    .modal h3 { margin: 0 0 14px; font-size: 1.15rem; }
     .modal input, .modal textarea {
       width: 100%; padding: 12px 14px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
       font-size: 0.95rem; margin-bottom: 12px; outline: none;
     }
-    .modal input:focus, .modal textarea:focus { border-color: var(--primary); }
-    .modal textarea { min-height: 140px; resize: vertical; line-height: 1.7; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+    .modal textarea { min-height: 130px; resize: vertical; line-height: 1.7; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
     .hidden { display: none !important; }
-    @media (max-width: 600px) {
-      header { padding: 12px 14px; }
-      main { padding: 16px 12px 50px; }
-      .reader-body { padding: 24px 16px; }
-    }
   </style>
 </head>
 <body class="theme-dark">
@@ -349,7 +374,7 @@
           <h2>مقالاتي وملاحظاتي</h2>
           <span id="notesCount" class="badge">0</span>
         </div>
-        <button id="openModalBtn">+ مقال جديد</button>
+        <button id="openModalBtn">+ ملاحظة جديدة</button>
       </div>
       <div id="notesList" class="grid"></div>
     </section>
@@ -359,15 +384,13 @@
       <div id="driveLoginBox" class="empty-state">
         <div style="font-size:2.4rem; margin-bottom:10px;">☁️</div>
         <h3 style="margin:0 0 8px; color:var(--text);">مزامنة كتب PDF مع Google Drive</h3>
-        <p style="margin:0 0 18px;">اربط حسابك لتظهر جميع كتبك هنا بأغلفتها الحقيقية، مع حفظ تلقائي لآخر صفحة توقفت عندها.</p>
+        <p style="margin:0 0 18px;">اربط حسابك لتظهر جميع كتبك هنا بدقة عالية مع التظليل والملاحظات وحفظ آخر صفحة.</p>
         <button id="driveLoginBtn">تسجيل الدخول بـ Google</button>
       </div>
 
       <div id="driveAppBox" class="hidden">
-        <!-- شريط متابعة القراءة -->
         <div id="continueReadingBox" class="continue-card hidden"></div>
 
-        <!-- رفع كتاب جديد -->
         <div class="panel" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;">
           <div>
             <strong style="font-size:1.02rem;">إضافة كتاب PDF جديد</strong>
@@ -380,7 +403,6 @@
           </div>
         </div>
 
-        <!-- التصفية بحالة القراءة -->
         <div class="filter-chips" id="statusFilters">
           <button class="chip active" data-filter="all">الكل</button>
           <button class="chip" data-filter="reading">أقرؤه الآن</button>
@@ -399,30 +421,43 @@
       </div>
     </section>
 
-    <!-- واجهة القراءة الموحدة -->
+    <!-- واجهة القارئ -->
     <section id="readerView" class="hidden">
       <div class="reader-container">
         <div class="reader-bar">
-          <button id="backBtn" class="secondary">→ العودة للمكتبة</button>
-          <strong id="readingTitle" style="font-size:1rem;"></strong>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button id="zoomOutBtn" class="secondary" style="padding:6px 12px;">-</button>
-            <button id="zoomInBtn" class="secondary" style="padding:6px 12px;">+</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="backBtn" class="secondary">→ المكتبة</button>
+            <strong id="readingTitle" style="font-size:0.95rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></strong>
+          </div>
+
+          <div class="reader-tools">
+            <!-- أدوات PDF -->
+            <div id="pdfTools" class="reader-tools hidden">
+              <button class="secondary tool-active" id="toolSelect" title="تصفح وسحب">👆</button>
+              <button class="secondary" id="toolHighlight" title="قلم تظليل أصفر">🖍️</button>
+              <button class="secondary" id="toolPen" title="قلم رسم أو أسهم">✏️</button>
+              <button class="secondary" id="toolClear" title="مسح رسم الصفحة">🗑️</button>
+              <button class="ghost" id="pageNoteBtn" title="إضافة ملاحظة لهذه الصفحة">📝 ملاحظة</button>
+            </div>
+            <button id="zoomOutBtn" class="secondary" title="تصغير">-</button>
+            <button id="zoomInBtn" class="secondary" title="تكبير">+</button>
+            <button id="fullScreenBtn" class="secondary" title="ملء الشاشة">⛶</button>
           </div>
         </div>
 
-        <!-- قارئ المقالات -->
         <div id="articleViewer" class="reader-body hidden"></div>
 
-        <!-- قارئ PDF.js المدمج -->
         <div id="pdfContainer" class="hidden">
-          <div class="pdf-stage">
-            <p id="pdfLoading" style="color:var(--muted); font-weight:600;">جاري تحميل صفحات الكتاب...</p>
-            <canvas id="pdfCanvas" class="hidden"></canvas>
+          <div class="pdf-stage" id="pdfStage">
+            <p id="pdfLoading" style="color:var(--muted); font-weight:600;">جاري تحميل الكتاب...</p>
+            <div class="page-wrapper hidden" id="pageWrapper">
+              <canvas id="pdfCanvas"></canvas>
+              <canvas id="drawCanvas"></canvas>
+            </div>
           </div>
           <div class="pdf-nav">
             <button id="prevPageBtn" class="secondary">السابقة</button>
-            <span id="pageIndicator" class="page-indicator">صفحة 1 من 1</span>
+            <span id="pageIndicator" class="page-indicator">1 / 1</span>
             <button id="nextPageBtn">التالية</button>
           </div>
         </div>
@@ -430,15 +465,15 @@
     </section>
   </main>
 
-  <!-- نافذة إضافة مقال/ملاحظة -->
+  <!-- نافذة إضافة ملاحظة (عامة أو مرتبطة بصفحة) -->
   <div id="noteModal" class="modal-backdrop hidden">
     <div class="modal">
-      <h3>إضافة مقال أو ملاحظة جديدة</h3>
-      <input type="text" id="noteTitle" placeholder="عنوان المقال أو الملاحظة..." />
-      <textarea id="noteBody" placeholder="اكتب النص أو الفكرة أو الملاحظة هنا..."></textarea>
+      <h3 id="modalTitle">إضافة ملاحظة جديدة</h3>
+      <input type="text" id="noteTitle" placeholder="عنوان الملاحظة أو المقال..." />
+      <textarea id="noteBody" placeholder="اكتب فكرتك أو ملاحظتك هنا..."></textarea>
       <div class="modal-actions">
         <button id="closeModalBtn" class="secondary">إلغاء</button>
-        <button id="saveNoteBtn">حفظ في المكتبة</button>
+        <button id="saveNoteBtn">حفظ</button>
       </div>
     </div>
   </div>
@@ -451,7 +486,7 @@
     // ====== الإضاءة ======
     const themeBtns = document.querySelectorAll(".theme-btn");
     function applyTheme(theme) {
-      document.body.className = theme === "light" ? "" : `theme-${theme}`;
+      document.body.className = (document.body.classList.contains("is-fullscreen") ? "is-fullscreen " : "") + (theme === "light" ? "" : `theme-${theme}`);
       themeBtns.forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
       localStorage.setItem("maktabati_theme", theme);
     }
@@ -471,46 +506,16 @@
         document.getElementById("driveTab").classList.toggle("hidden", activeTab !== "driveTab");
         readerView.classList.add("hidden");
         mainToolbar.classList.remove("hidden");
+        document.body.classList.remove("is-fullscreen");
       };
     });
 
-    // ====== النافذة المنبثقة ======
-    const noteModal = document.getElementById("noteModal");
-    document.getElementById("openModalBtn").onclick = () => noteModal.classList.remove("hidden");
-    document.getElementById("closeModalBtn").onclick = () => noteModal.classList.add("hidden");
-    noteModal.onclick = (e) => { if (e.target === noteModal) noteModal.classList.add("hidden"); };
-
-    // ====== التكبير والتصغير الموحد (مقالات + PDF) ======
-    let currentReaderMode = "article";
-    let readerFontSize = 1.35;
-    let pdfScale = 1.35;
-    const articleViewer = document.getElementById("articleViewer");
-
-    document.getElementById("zoomInBtn").onclick = () => {
-      if (currentReaderMode === "article") {
-        readerFontSize = Math.min(2.2, readerFontSize + 0.15);
-        articleViewer.style.fontSize = readerFontSize + "rem";
-      } else if (pdfDoc) {
-        pdfScale = Math.min(2.8, pdfScale + 0.25);
-        renderPdfPage(pdfPageNum);
-      }
-    };
-    document.getElementById("zoomOutBtn").onclick = () => {
-      if (currentReaderMode === "article") {
-        readerFontSize = Math.max(1.0, readerFontSize - 0.15);
-        articleViewer.style.fontSize = readerFontSize + "rem";
-      } else if (pdfDoc) {
-        pdfScale = Math.max(0.7, pdfScale - 0.25);
-        renderPdfPage(pdfPageNum);
-      }
-    };
-
-    // ====== المقالات والملاحظات ======
+    // ====== الملاحظات (عامة ومربوطة بصفحات الكتب) ======
     const DEFAULT_NOTES = [
       {
         id: "sample-1",
         title: "مثال تجريبي: كيف تبدأ قراءة هادئة؟",
-        body: "مرحباً بك في تصميم مكتبتي الجديد.\n\nالآن قارئ الـ PDF نفسه مدمج بالكامل داخل التطبيق، أي أنه يتلون تلقائياً حسب وضع الإضاءة (النهاري، وضع الشمس الدافئ، والوضع الليلي) ويحفظ لك رقم الصفحة التي توقفت عندها مع غلاف تلقائي من الصفحة الأولى لكل كتاب.\n\nيمكنك حذف هذا المثال في أي وقت."
+        body: "يمكنك الآن أثناء قراءة أي كتاب PDF:\n1. استخدام السحب بإصبعك أو زر المسافة (Space) لتقليب الصفحات.\n2. الضغط على 🖍️ للتظليل الأصفر أو ✏️ لرسم أسهم وتأشيرات.\n3. الضغط على 📝 ملاحظة لكتابة فكرة مرتبطة برقم الصفحة.\n4. الضغط على ⛶ لملء الشاشة بدقة كاملة (Retina)."
       }
     ];
     let notes = JSON.parse(localStorage.getItem("maktabati_notes"));
@@ -518,6 +523,27 @@
       notes = DEFAULT_NOTES;
       localStorage.setItem("maktabati_notes", JSON.stringify(notes));
     }
+
+    const noteModal = document.getElementById("noteModal");
+    let pendingPageNoteMeta = null;
+
+    document.getElementById("openModalBtn").onclick = () => {
+      pendingPageNoteMeta = null;
+      document.getElementById("modalTitle").textContent = "إضافة ملاحظة أو مقال جديد";
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("noteBody").value = "";
+      noteModal.classList.remove("hidden");
+    };
+    document.getElementById("pageNoteBtn").onclick = () => {
+      if (!activeBookId) return;
+      pendingPageNoteMeta = { bookId: activeBookId, bookName: activeBookName, page: pdfPageNum };
+      document.getElementById("modalTitle").textContent = `ملاحظة على صفحة ${pdfPageNum}`;
+      document.getElementById("noteTitle").value = `${activeBookName.replace(/\.pdf$/i, "")} - ص ${pdfPageNum}`;
+      document.getElementById("noteBody").value = "";
+      noteModal.classList.remove("hidden");
+    };
+    document.getElementById("closeModalBtn").onclick = () => noteModal.classList.add("hidden");
+    noteModal.onclick = (e) => { if (e.target === noteModal) noteModal.classList.add("hidden"); };
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -529,23 +555,28 @@
       document.getElementById("notesCount").textContent = filtered.length;
       list.innerHTML = "";
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد مقالات مطابقة. اضغط <strong>+ مقال جديد</strong> للبدء.</div>`;
+        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد ملاحظات مطابقة.</div>`;
         return;
       }
       const colors = ["c1", "c2", "c3", "c4"];
       filtered.forEach((n, idx) => {
         const div = document.createElement("div");
         div.className = "book-card";
+        const jumpBtn = n.bookId ? `<button class="ghost" onclick="openBookAtPage('${n.bookId}', '${escapeHtml(n.bookName || "").replace(/'/g, "\\'")}', ${n.page || 1})">فتح ص ${n.page}</button>` : "";
         div.innerHTML = `
           <div class="card-top">
             <div class="cover ${colors[idx % colors.length]}">${escapeHtml(n.title.trim().charAt(0) || "م")}</div>
             <div>
+              ${n.page ? `<span class="badge" style="margin-bottom:4px; display:inline-block;">صفحة ${n.page}</span>` : ""}
               <div class="card-title">${escapeHtml(n.title)}</div>
               <div class="card-excerpt">${escapeHtml(n.body)}</div>
             </div>
           </div>
           <div class="card-actions">
-            <button onclick="openArticle('${n.id}')">قراءة</button>
+            <div style="display:flex; gap:6px;">
+              <button onclick="openArticle('${n.id}')">قراءة</button>
+              ${jumpBtn}
+            </div>
             <button class="danger-soft" onclick="deleteNote('${n.id}')">حذف</button>
           </div>
         `;
@@ -557,10 +588,14 @@
       const title = document.getElementById("noteTitle").value.trim();
       const body = document.getElementById("noteBody").value.trim();
       if (!title || !body) { alert("الرجاء كتابة العنوان والنص."); return; }
-      notes.unshift({ id: Date.now().toString(), title, body });
+      const item = { id: Date.now().toString(), title, body };
+      if (pendingPageNoteMeta) {
+        item.bookId = pendingPageNoteMeta.bookId;
+        item.bookName = pendingPageNoteMeta.bookName;
+        item.page = pendingPageNoteMeta.page;
+      }
+      notes.unshift(item);
       localStorage.setItem("maktabati_notes", JSON.stringify(notes));
-      document.getElementById("noteTitle").value = "";
-      document.getElementById("noteBody").value = "";
       noteModal.classList.add("hidden");
       renderNotes(document.getElementById("searchInput").value.trim().toLowerCase());
     };
@@ -578,45 +613,45 @@
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
+      document.getElementById("pdfTools").classList.add("hidden");
+      document.getElementById("pdfContainer").classList.add("hidden");
       readerView.classList.remove("hidden");
       document.getElementById("readingTitle").textContent = note.title;
-      document.getElementById("pdfContainer").classList.add("hidden");
       articleViewer.classList.remove("hidden");
       articleViewer.textContent = note.body;
     };
 
     renderNotes();
 
-    // ====== تتبع التقدم والأغلفة محلياً ======
-    let bookProgress = JSON.parse(localStorage.getItem("maktabati_progress") || "{}");
-    let bookCovers = JSON.parse(localStorage.getItem("maktabati_covers") || "{}");
-    let activeStatusFilter = "all";
+    // ====== ملء الشاشة والتكبير ======
+    let currentReaderMode = "article";
+    let readerFontSize = 1.35;
+    let pdfZoom = 1.0; // مضاعف نسبي لملاءمة الشاشة
+    const articleViewer = document.getElementById("articleViewer");
 
-    function getBookStatus(fileId) {
-      const p = bookProgress[fileId];
-      if (!p || !p.total || p.page <= 1) return "new";
-      if (p.page >= p.total) return "done";
-      return "reading";
-    }
-
-    function saveProgress(fileId, name, page, total) {
-      bookProgress[fileId] = { name, page, total, updatedAt: Date.now() };
-      localStorage.setItem("maktabati_progress", JSON.stringify(bookProgress));
-      localStorage.setItem("maktabati_last_book", fileId);
-    }
-
-    document.querySelectorAll("#statusFilters .chip").forEach(chip => {
-      chip.onclick = () => {
-        activeStatusFilter = chip.dataset.filter;
-        document.querySelectorAll("#statusFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
-        renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
-      };
-    });
-
-    document.getElementById("searchInput").oninput = (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      renderNotes(q);
-      renderBooks(q);
+    document.getElementById("fullScreenBtn").onclick = () => {
+      document.body.classList.toggle("is-fullscreen");
+      if (currentReaderMode === "pdf" && pdfDoc) {
+        setTimeout(() => renderPdfPage(pdfPageNum), 100);
+      }
+    };
+    document.getElementById("zoomInBtn").onclick = () => {
+      if (currentReaderMode === "article") {
+        readerFontSize = Math.min(2.2, readerFontSize + 0.15);
+        articleViewer.style.fontSize = readerFontSize + "rem";
+      } else if (pdfDoc) {
+        pdfZoom = Math.min(2.5, pdfZoom + 0.2);
+        renderPdfPage(pdfPageNum);
+      }
+    };
+    document.getElementById("zoomOutBtn").onclick = () => {
+      if (currentReaderMode === "article") {
+        readerFontSize = Math.max(1.0, readerFontSize - 0.15);
+        articleViewer.style.fontSize = readerFontSize + "rem";
+      } else if (pdfDoc) {
+        pdfZoom = Math.max(0.6, pdfZoom - 0.2);
+        renderPdfPage(pdfPageNum);
+      }
     };
 
     // ====== Google Drive API ======
@@ -625,6 +660,9 @@
     let accessToken = localStorage.getItem("maktabati_token") || null;
     let folderId = localStorage.getItem("maktabati_folder") || null;
     let driveBooks = [];
+    let bookProgress = JSON.parse(localStorage.getItem("maktabati_progress") || "{}");
+    let bookCovers = JSON.parse(localStorage.getItem("maktabati_covers") || "{}");
+    let activeStatusFilter = "all";
 
     const authBtn = document.getElementById("authBtn");
     const logoutBtn = document.getElementById("logoutBtn");
@@ -708,23 +746,45 @@
       renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
     }
 
+    function getBookStatus(fileId) {
+      const p = bookProgress[fileId];
+      if (!p || !p.total || p.page <= 1) return "new";
+      if (p.page >= p.total) return "done";
+      return "reading";
+    }
+
+    function saveProgress(fileId, name, page, total) {
+      bookProgress[fileId] = { name, page, total, updatedAt: Date.now() };
+      localStorage.setItem("maktabati_progress", JSON.stringify(bookProgress));
+      localStorage.setItem("maktabati_last_book", fileId);
+    }
+
+    document.querySelectorAll("#statusFilters .chip").forEach(chip => {
+      chip.onclick = () => {
+        activeStatusFilter = chip.dataset.filter;
+        document.querySelectorAll("#statusFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
+        renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+      };
+    });
+
+    document.getElementById("searchInput").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      renderNotes(q);
+      renderBooks(q);
+    };
+
     function renderContinueReading() {
       const box = document.getElementById("continueReadingBox");
       const lastId = localStorage.getItem("maktabati_last_book");
       const file = driveBooks.find(f => f.id === lastId);
       const p = lastId ? bookProgress[lastId] : null;
-      if (!file || !p || !p.total) {
-        box.classList.add("hidden");
-        return;
-      }
+      if (!file || !p || !p.total) { box.classList.add("hidden"); return; }
       const pct = Math.round((p.page / p.total) * 100);
       const coverUrl = bookCovers[file.id];
       box.classList.remove("hidden");
       box.innerHTML = `
         <div class="continue-info">
-          <div class="continue-thumb">
-            ${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `📄`}
-          </div>
+          <div class="continue-thumb">${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `📄`}</div>
           <div style="flex:1;">
             <span class="badge" style="margin-bottom:6px; display:inline-block;">متابعة القراءة</span>
             <div class="card-title" style="margin-bottom:4px;">${escapeHtml(file.name.replace(/\.pdf$/i, ""))}</div>
@@ -732,7 +792,7 @@
             <div class="progress-label">صفحة ${p.page} من ${p.total} (${pct}%)</div>
           </div>
         </div>
-        <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">أكمل من صفحة ${p.page}</button>
+        <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">أكمل (ص ${p.page})</button>
       `;
     }
 
@@ -741,13 +801,12 @@
       const filtered = driveBooks.filter(f => {
         const matchText = f.name.toLowerCase().includes(filter);
         const status = getBookStatus(f.id);
-        const matchStatus = activeStatusFilter === "all" || status === activeStatusFilter;
-        return matchText && matchStatus;
+        return matchText && (activeStatusFilter === "all" || status === activeStatusFilter);
       });
       document.getElementById("booksCount").textContent = filtered.length;
       list.innerHTML = "";
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد كتب مطابقة في هذا القسم.</div>`;
+        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد كتب مطابقة.</div>`;
         return;
       }
       filtered.forEach(file => {
@@ -756,14 +815,11 @@
         const pct = p && p.total ? Math.round((p.page / p.total) * 100) : 0;
         const statusLabel = status === "done" ? "مكتمل" : status === "reading" ? "أقرؤه الآن" : "جديد";
         const coverUrl = bookCovers[file.id];
-
         const div = document.createElement("div");
         div.className = "book-card";
         div.innerHTML = `
           <div class="card-top">
-            <div class="cover ${coverUrl ? "" : "c2"}">
-              ${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `PDF`}
-            </div>
+            <div class="cover ${coverUrl ? "" : "c2"}">${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `PDF`}</div>
             <div style="flex:1; min-width:0;">
               <span class="badge ${status === "done" ? "done" : ""}" style="margin-bottom:6px; display:inline-block;">${statusLabel}</span>
               <div class="card-title">${escapeHtml(file.name.replace(/\.pdf$/i, ""))}</div>
@@ -771,14 +827,11 @@
                 <div class="progress-wrap">
                   <div class="progress-bar"><div class="progress-fill ${status === "done" ? "done" : ""}" style="width:${pct}%"></div></div>
                   <div class="progress-label">صفحة ${p.page} من ${p.total} (${pct}%)</div>
-                </div>
-              ` : `<div class="progress-label">لم تبدأ القراءة بعد</div>`}
+                </div>` : `<div class="progress-label">لم تبدأ القراءة بعد</div>`}
             </div>
           </div>
           <div class="card-actions">
-            <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">
-              ${status === "reading" ? `متابعة (ص ${p.page})` : status === "done" ? "إعادة القراءة" : "قراءة الكتاب"}
-            </button>
+            <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">${status === "reading" ? `متابعة (ص ${p.page})` : status === "done" ? "إعادة القراءة" : "قراءة الكتاب"}</button>
           </div>
         `;
         list.appendChild(div);
@@ -808,34 +861,127 @@
       }
     };
 
-    // ====== قارئ PDF.js المدمج ======
+    // ====== قارئ PDF.js عالي الدقة (Retina / High-DPI) ======
     let pdfDoc = null;
     let pdfPageNum = 1;
     let activeBookId = null;
     let activeBookName = "";
     const pdfCanvas = document.getElementById("pdfCanvas");
     const pdfCtx = pdfCanvas.getContext("2d");
+    const drawCanvas = document.getElementById("drawCanvas");
+    const drawCtx = drawCanvas.getContext("2d");
+    const pageWrapper = document.getElementById("pageWrapper");
     const pdfLoading = document.getElementById("pdfLoading");
+
+    // أدوات الرسم والتظليل
+    let drawTool = "select"; // select | highlight | pen
+    let isDrawing = false;
+    function setTool(tool) {
+      drawTool = tool;
+      document.getElementById("toolSelect").classList.toggle("tool-active", tool === "select");
+      document.getElementById("toolHighlight").classList.toggle("tool-active", tool === "highlight");
+      document.getElementById("toolPen").classList.toggle("tool-active", tool === "pen");
+      drawCanvas.classList.toggle("drawing-mode", tool !== "select");
+    }
+    document.getElementById("toolSelect").onclick = () => setTool("select");
+    document.getElementById("toolHighlight").onclick = () => setTool("highlight");
+    document.getElementById("toolPen").onclick = () => setTool("pen");
+    document.getElementById("toolClear").onclick = () => {
+      if (!activeBookId) return;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      localStorage.removeItem(`maktabati_draw_${activeBookId}_${pdfPageNum}`);
+    };
+
+    function getDrawPos(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (drawCanvas.width / rect.width),
+        y: (clientY - rect.top) * (drawCanvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      if (drawTool === "select") return;
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getDrawPos(e);
+      drawCtx.beginPath();
+      drawCtx.moveTo(pos.x, pos.y);
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      if (drawTool === "highlight") {
+        drawCtx.strokeStyle = "rgba(250, 204, 21, 0.38)";
+        drawCtx.lineWidth = 26 * (drawCanvas.width / 800);
+      } else {
+        drawCtx.strokeStyle = "#ef4444";
+        drawCtx.lineWidth = 4 * (drawCanvas.width / 800);
+      }
+    }
+    function moveDraw(e) {
+      if (!isDrawing || drawTool === "select") return;
+      e.preventDefault();
+      const pos = getDrawPos(e);
+      drawCtx.lineTo(pos.x, pos.y);
+      drawCtx.stroke();
+    }
+    function endDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      drawCtx.closePath();
+      if (activeBookId) {
+        try {
+          localStorage.setItem(`maktabati_draw_${activeBookId}_${pdfPageNum}`, drawCanvas.toDataURL("image/png"));
+        } catch (err) {}
+      }
+    }
+    drawCanvas.addEventListener("mousedown", startDraw);
+    drawCanvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    drawCanvas.addEventListener("touchstart", startDraw, { passive: false });
+    drawCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
 
     async function renderPdfPage(num) {
       if (!pdfDoc) return;
       const page = await pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale: pdfScale });
-      pdfCanvas.width = viewport.width;
-      pdfCanvas.height = viewport.height;
+
+      // حساب العرض المثالي لملاءمة الشاشة بدقة Retina كاملة
+      const stageWidth = Math.max(300, document.getElementById("pdfStage").clientWidth - 28);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const fitScale = Math.min(stageWidth / baseViewport.width, 1.8) * pdfZoom;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+      const viewport = page.getViewport({ scale: fitScale });
+      pdfCanvas.width = Math.floor(viewport.width * dpr);
+      pdfCanvas.height = Math.floor(viewport.height * dpr);
+      pdfCanvas.style.width = Math.floor(viewport.width) + "px";
+      pdfCanvas.style.height = Math.floor(viewport.height) + "px";
+
+      drawCanvas.width = pdfCanvas.width;
+      drawCanvas.height = pdfCanvas.height;
+
+      pdfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       await page.render({ canvasContext: pdfCtx, viewport }).promise;
 
+      // استرجاع الرسم أو التظليل المحفوظ لهذه الصفحة
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const savedDraw = activeBookId ? localStorage.getItem(`maktabati_draw_${activeBookId}_${num}`) : null;
+      if (savedDraw) {
+        const img = new Image();
+        img.onload = () => drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        img.src = savedDraw;
+      }
+
       pdfLoading.classList.add("hidden");
-      pdfCanvas.classList.remove("hidden");
-      document.getElementById("pageIndicator").textContent = `صفحة ${num} من ${pdfDoc.numPages}`;
+      pageWrapper.classList.remove("hidden");
+      document.getElementById("pageIndicator").textContent = `${num} / ${pdfDoc.numPages}`;
       document.getElementById("prevPageBtn").disabled = num <= 1;
       document.getElementById("nextPageBtn").disabled = num >= pdfDoc.numPages;
 
-      if (activeBookId) {
-        saveProgress(activeBookId, activeBookName, num, pdfDoc.numPages);
-      }
+      if (activeBookId) saveProgress(activeBookId, activeBookName, num, pdfDoc.numPages);
 
-      // حفظ صورة الصفحة الأولى كغلاف تلقائي إذا لم تكن موجودة
       if (num === 1 && activeBookId && !bookCovers[activeBookId]) {
         try {
           const thumbCanvas = document.createElement("canvas");
@@ -849,18 +995,57 @@
       }
     }
 
-    document.getElementById("prevPageBtn").onclick = () => {
+    function goPrev() {
       if (pdfPageNum <= 1) return;
       pdfPageNum--;
       renderPdfPage(pdfPageNum);
-    };
-    document.getElementById("nextPageBtn").onclick = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function goNext() {
       if (!pdfDoc || pdfPageNum >= pdfDoc.numPages) return;
       pdfPageNum++;
       renderPdfPage(pdfPageNum);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("prevPageBtn").onclick = goPrev;
+    document.getElementById("nextPageBtn").onclick = goNext;
+
+    // التحكم بالكيبورد (Space والأسهم)
+    window.addEventListener("keydown", (e) => {
+      if (currentReaderMode !== "pdf" || readerView.classList.contains("hidden")) return;
+      if (!noteModal.classList.contains("hidden")) return;
+      if (e.code === "Space" || e.code === "ArrowLeft") {
+        e.preventDefault();
+        goNext();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        goPrev();
+      } else if (e.code === "Escape") {
+        document.body.classList.remove("is-fullscreen");
+      }
+    });
+
+    // السحب بالإصبع (Swipe) على الجوال والآيباد
+    let touchStartX = 0;
+    const pdfStage = document.getElementById("pdfStage");
+    pdfStage.addEventListener("touchstart", (e) => {
+      if (drawTool !== "select") return;
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    pdfStage.addEventListener("touchend", (e) => {
+      if (drawTool !== "select") return;
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff > 0) goNext(); // سحب لليمين يقلب التالية في القراءة العربية
+        else goPrev();
+      }
+    }, { passive: true });
+
+    window.openBookAtPage = async (fileId, name, pageNum) => {
+      await openBook(fileId, name, pageNum);
     };
 
-    window.openBook = async (fileId, name) => {
+    window.openBook = async (fileId, name, forcePage = null) => {
       currentReaderMode = "pdf";
       activeBookId = fileId;
       activeBookName = name;
@@ -869,34 +1054,40 @@
       document.getElementById("driveTab").classList.add("hidden");
       readerView.classList.remove("hidden");
       articleViewer.classList.add("hidden");
+      document.getElementById("pdfTools").classList.remove("hidden");
       document.getElementById("pdfContainer").classList.remove("hidden");
       document.getElementById("readingTitle").textContent = name.replace(/\.pdf$/i, "");
-      pdfCanvas.classList.add("hidden");
+      pageWrapper.classList.add("hidden");
       pdfLoading.classList.remove("hidden");
-      pdfLoading.textContent = "جاري تحميل صفحات الكتاب من Google Drive...";
+      pdfLoading.textContent = "جاري تحميل الكتاب بدقة عالية...";
+      setTool("select");
 
       try {
         const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
           headers: { Authorization: `Bearer ${accessToken}` }
         });
-        if (!res.ok) throw new Error("فشل تحميل الملف");
+        if (!res.ok) throw new Error("فشل التحميل");
         const arrayBuffer = await res.arrayBuffer();
         pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         const saved = bookProgress[fileId];
-        pdfPageNum = saved && saved.page >= 1 && saved.page <= pdfDoc.numPages ? saved.page : 1;
+        pdfPageNum = forcePage || (saved && saved.page >= 1 && saved.page <= pdfDoc.numPages ? saved.page : 1);
         await renderPdfPage(pdfPageNum);
       } catch (err) {
-        pdfLoading.textContent = "حدث خطأ أثناء فتح الكتاب. تأكد من اتصالك بالإنترنت أو إعادة ربط Drive.";
+        pdfLoading.textContent = "حدث خطأ أثناء فتح الكتاب. تأكد من الاتصال أو إعادة ربط Drive.";
       }
     };
 
     document.getElementById("backBtn").onclick = () => {
+      document.body.classList.remove("is-fullscreen");
       readerView.classList.add("hidden");
       mainToolbar.classList.remove("hidden");
+      document.getElementById("pdfTools").classList.add("hidden");
       document.getElementById(activeTab).classList.remove("hidden");
       if (activeTab === "driveTab") {
         renderContinueReading();
         renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+      } else {
+        renderNotes(document.getElementById("searchInput").value.trim().toLowerCase());
       }
     };
   </script>

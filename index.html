@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبتي</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1e293b; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    button { background: #3b82f6; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+    button:hover { background: #2563eb; }
+    button.secondary { background: #334155; }
+    main { flex: 1; padding: 20px; max-width: 900px; width: 100%; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .book-list { display: grid; gap: 12px; margin-top: 14px; }
+    .book-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 12px 16px; border-radius: 10px; border: 1px solid #334155; }
+    .status { font-size: 0.85rem; color: #94a3b8; }
+    .hidden { display: none !important; }
+    input[type="file"] { color: #cbd5e1; }
+    .reader-box { width: 100%; height: 75vh; border: none; border-radius: 10px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>مكتبتي</h1>
+    <div>
+      <button id="authBtn">تسجيل الدخول بـ Google</button>
+      <button id="logoutBtn" class="secondary hidden">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="loginView" class="card" style="text-align: center; padding: 40px 20px;">
+      <h2>مرحباً بك في مكتبتي</h2>
+      <p class="status">سجّل دخولك بحسابك الأساسي لمزامنة كتبك وتقدم قراءتك تلقائياً عبر Google Drive في جميع أجهزتك.</p>
+      <button id="loginMainBtn" style="margin-top: 12px;">ربط Google Drive</button>
+    </div>
+
+    <div id="appView" class="hidden">
+      <div class="card" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+        <div>
+          <strong>إضافة كتاب جديد (PDF)</strong>
+          <div class="status">يُحفظ تلقائياً في مجلد "Maktabati" داخل Google Drive</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="file" id="fileInput" accept=".pdf" />
+          <button id="uploadBtn">رفع</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong>مكتبتي السحابية</strong>
+          <button id="refreshBtn" class="secondary">تحديث</button>
+        </div>
+        <p id="statusText" class="status">جاهز للمزامنة...</p>
+        <div id="bookList" class="book-list"></div>
+      </div>
+    </div>
+
+    <div id="readerView" class="hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <button id="backBtn" class="secondary">العودة للمكتبة</button>
+        <strong id="readingTitle"></strong>
+      </div>
+      <iframe id="pdfViewer" class="reader-box"></iframe>
+    </div>
+  </main>
+
+  <script>
+    const CLIENT_ID = "913810482452-k36qoj17luhq3dm43ndq1fdi3nq79cdv.apps.googleusercontent.com";
+    const SCOPES = "https://www.googleapis.com/auth/drive.file";
+    let tokenClient;
+    let accessToken = localStorage.getItem("maktabati_token") || null;
+    let folderId = localStorage.getItem("maktabati_folder") || null;
+
+    const authBtn = document.getElementById("authBtn");
+    const loginMainBtn = document.getElementById("loginMainBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const readerView = document.getElementById("readerView");
+    const statusText = document.getElementById("statusText");
+    const bookList = document.getElementById("bookList");
+
+    window.onload = () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js");
+      }
+      if (accessToken) showApp();
+    };
+
+    function initAuth() {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: (resp) => {
+          if (resp.error) { alert("خطأ في تسجيل الدخول: " + resp.error); return; }
+          accessToken = resp.access_token;
+          localStorage.setItem("maktabati_token", accessToken);
+          showApp();
+        },
+      });
+      tokenClient.requestAccessToken();
+    }
+
+    authBtn.onclick = initAuth;
+    loginMainBtn.onclick = initAuth;
+    logoutBtn.onclick = () => {
+      localStorage.removeItem("maktabati_token");
+      accessToken = null;
+      loginView.classList.remove("hidden");
+      appView.classList.add("hidden");
+      readerView.classList.add("hidden");
+      authBtn.classList.remove("hidden");
+      logoutBtn.classList.add("hidden");
+    };
+
+    async function showApp() {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      authBtn.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      await ensureFolder();
+      await loadBooks();
+    }
+
+    async function ensureFolder() {
+      if (folderId) return folderId;
+      const q = encodeURIComponent("name='Maktabati' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (res.status === 401) { logoutBtn.click(); return; }
+      const data = await res.json();
+      if (data.files && data.files.length > 0) {
+        folderId = data.files[0].id;
+      } else {
+        const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "Maktabati", mimeType: "application/vnd.google-apps.folder" })
+        });
+        const folder = await createRes.json();
+        folderId = folder.id;
+      }
+      localStorage.setItem("maktabati_folder", folderId);
+      return folderId;
+    }
+
+    async function loadBooks() {
+      statusText.textContent = "جاري جلب الكتب من Google Drive...";
+      const q = encodeURIComponent(`'${folderId}' in parents and mimeType='application/pdf' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (res.status === 401) { logoutBtn.click(); return; }
+      const data = await res.json();
+      bookList.innerHTML = "";
+      if (!data.files || data.files.length === 0) {
+        statusText.textContent = "لا توجد كتب بعد. ارفع أول كتاب PDF أعلاه.";
+        return;
+      }
+      statusText.textContent = `عدد الكتب المتزامنة: ${data.files.length}`;
+      data.files.forEach(file => {
+        const div = document.createElement("div");
+        div.className = "book-item";
+        div.innerHTML = `<span>${file.name}</span><button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">قراءة</button>`;
+        bookList.appendChild(div);
+      });
+    }
+
+    document.getElementById("refreshBtn").onclick = loadBooks;
+
+    document.getElementById("uploadBtn").onclick = async () => {
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) { alert("اختر ملف PDF أولاً"); return; }
+      statusText.textContent = "جاري رفع الكتاب إلى Google Drive...";
+      const metadata = { name: file.name, parents: [folderId] };
+      const form = new FormData();
+      form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+      form.append("file", file);
+
+      const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: form
+      });
+      if (res.ok) {
+        document.getElementById("fileInput").value = "";
+        await loadBooks();
+      } else {
+        statusText.textContent = "حدث خطأ أثناء الرفع.";
+      }
+    };
+
+    window.openBook = async (fileId, name) => {
+      appView.classList.add("hidden");
+      readerView.classList.remove("hidden");
+      document.getElementById("readingTitle").textContent = name;
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      document.getElementById("pdfViewer").src = url;
+    };
+
+    document.getElementById("backBtn").onclick = () => {
+      readerView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      document.getElementById("pdfViewer").src = "";
+    };
+  </script>
+</body>
+</html>

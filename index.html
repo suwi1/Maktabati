@@ -465,6 +465,19 @@
 
     @media (max-height: 500px) { .reader-bar, .pdf-nav { padding-top: 0; padding-bottom: 0; } button.icon { padding: 6px 9px; } .draw-options { display: none; } }
 
+    /* ====== مسطرة القراءة ====== */
+    .ruler { position: absolute; left: 0; right: 0; pointer-events: none; transition: top .16s ease, height .16s ease; --rgb: 128,128,128; --a: .25; }
+    .ruler.bar { background: rgba(var(--rgb), var(--a)); border-radius: 4px; }
+    .ruler.line { border-bottom: 2px solid rgba(var(--rgb), calc(var(--a) + .3)); }
+    .ruler.shade { box-shadow: 0 0 0 4000px rgba(0,0,0, var(--a)); border-bottom: 1px solid rgba(var(--rgb), .6); }
+    .pdf-stage.ruling { touch-action: pinch-zoom; }
+    #rulerSettings { border-top: 1px solid var(--border); padding-top: 10px; font-size: .85rem; }
+    #rulerSettings strong { display: block; margin-bottom: 8px; }
+    #rulerSettings button.selected { border-color: var(--primary); border-width: 2px; }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-row input { flex: 1; margin: 0; padding: 0; accent-color: var(--primary); }
+    .sheet .modal { max-height: 85dvh; overflow: auto; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -573,6 +586,7 @@
             <div class="page-wrapper hidden" id="pageWrapper">
               <canvas id="pdfCanvas"></canvas>
               <canvas id="drawCanvas"></canvas>
+              <div id="ruler" class="ruler hidden"></div>
             </div>
           </div>
           <div class="pdf-nav">
@@ -580,6 +594,7 @@
             <button id="findBtn" class="icon" title="بحث"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
             <span id="pageIndicator" class="page-indicator">1 / 1</span>
             <button id="drawBtn" class="icon" title="تظليل ورسم"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> </svg></button>
+            <button id="rulerBtn" class="icon" title="مسطرة القراءة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /> </svg></button>
             <button id="noteBtn2" class="icon" title="ملاحظة على الصفحة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg></button>
           </div>
           <div id="pdfTools" class="draw-dock hidden">
@@ -648,6 +663,25 @@
         <button id="fitBtn" class="secondary"></button>
         <button id="cropBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 2v14a2 2 0 0 0 2 2h14" /> <path d="M18 22V8a2 2 0 0 0-2-2H2" /> </svg><span>قص الهوامش</span></button>
         <button id="pageNoteBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg><span>ملاحظة</span></button>
+      </div>
+      <div id="rulerSettings">
+        <strong>مسطرة القراءة</strong>
+        <div class="more-row" data-group="style">
+          <button class="secondary" data-v="bar">شريط</button>
+          <button class="secondary" data-v="line">خط</button>
+          <button class="secondary" data-v="shade">تعتيم</button>
+        </div>
+        <div class="more-row" data-group="color">
+          <button class="secondary" data-v="128,128,128">رمادي</button>
+          <button class="secondary" data-v="234,179,8">أصفر</button>
+          <button class="secondary" data-v="59,130,246">أزرق</button>
+        </div>
+        <div class="more-row" data-group="height">
+          <button class="secondary" data-v="1">سطر</button>
+          <button class="secondary" data-v="2">سطرين</button>
+          <button class="secondary" data-v="3">ثلاثة</button>
+        </div>
+        <label class="range-row">وضوح المسطرة <input type="range" id="rulerAlpha" min="10" max="70" step="5" /></label>
       </div>
     </div>
   </div>
@@ -1518,6 +1552,7 @@
       const drawing = tool !== "select";
       const was = document.body.classList.contains("drawing");
       renderDrawOptions();
+      pdfStage.classList.toggle("ruling", ruler.on && !drawing);
       document.body.classList.toggle("drawing", drawing);
       document.getElementById("pdfTools").classList.toggle("hidden", !drawing);
       if (drawing) document.body.classList.remove("bars-hidden");
@@ -1695,6 +1730,7 @@
 
       // استرجاع الرسم أو التظليل المحفوظ لهذه الصفحة
       paintSavedDrawing();
+      rulerPageReady();
 
       pdfLoading.classList.add("hidden");
       pageWrapper.classList.remove("hidden");
@@ -1737,6 +1773,7 @@
         await out.finished;
         pageWrapper.style.transform = "";
         pdfPageNum = target;
+        rulerStart = step > 0 ? "top" : "end";
         pdfStage.scrollTo(0, 0);
         await renderPdfPage(pdfPageNum);
         out.cancel();
@@ -1772,6 +1809,7 @@
     window.addEventListener("keydown", (e) => {
       if (currentReaderMode !== "pdf" || readerView.classList.contains("hidden")) return;
       if (!noteModal.classList.contains("hidden") || !panelModal.classList.contains("hidden")) return;
+      if (ruler.on && (e.code === "ArrowDown" || e.code === "ArrowUp")) { e.preventDefault(); return stepRuler(e.code === "ArrowDown" ? 1 : -1); }
       if (e.code === "Space" || e.code === "ArrowLeft") {
         e.preventDefault();
         goNext();
@@ -1827,7 +1865,7 @@
     pdfStage.addEventListener("pointerdown", (e) => {
       dragged = false;
       lastPointer = e.pointerType;
-      if (drawTool !== "select" || e.pointerType !== "mouse" || e.button !== 0) return;
+      if (drawTool !== "select" || e.pointerType !== "mouse" || e.button !== 0 || ruler.on) return;
       drag = { x: e.clientX, y: e.clientY, left: pdfStage.scrollLeft, top: pdfStage.scrollTop };
       pdfStage.classList.add("dragging");
       e.preventDefault();
@@ -1848,8 +1886,171 @@
       if (sideways && pdfZoom <= 1 && Math.abs(diff) > 65 && pdfStage.scrollWidth <= pdfStage.clientWidth + 2) diff > 0 ? goNext() : goPrev();
     });
 
+    // ====== مسطرة القراءة ======
+    const rulerEl = document.getElementById("ruler");
+    let ruler = { on: false, style: "bar", color: "128,128,128", height: "1", alpha: 25, ...JSON.parse(localStorage.getItem("maktabati_ruler") || "{}") };
+    let lines = [];      // { top, bottom } كنسبة من ارتفاع الصفحة
+    let rulerLine = 0;
+    let rulerY = 0.15;   // للسحب الحر، ولصفحات ما تُعرف أسطرها
+    let rulerStart = false; // بعد قلب الصفحة تبدأ من أعلاها (أو أسفلها عند الرجوع)
+
+    // يعرف الأسطر من صورة الصفحة نفسها، فيعمل مع النص ومع السكان
+    function findLines() {
+      const w = 400, h = Math.round(w * pdfCanvas.height / pdfCanvas.width);
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(pdfCanvas, 0, 0, w, h);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      const found = [];
+      let start = -1;
+      for (let y = 0; y <= h; y++) {
+        let ink = 0;
+        // نتجاهل الأطراف حتى لا تُحسب الإطارات وظل السكان
+        if (y < h) for (let x = 14; x < w - 14; x++) {
+          const i = (y * w + x) * 4;
+          if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 120) ink++;
+        }
+        const has = ink > 2;
+        if (has && start < 0) start = y;
+        if (!has && start >= 0) {
+          const size = y - start;
+          if (size >= 4 && size < h * 0.08) found.push({ top: start / h, bottom: y / h });
+          start = -1;
+        }
+      }
+      return found;
+    }
+
+    function placeRuler() {
+      const show = ruler.on && currentReaderMode === "pdf" && pdfDoc;
+      rulerEl.classList.toggle("hidden", !show);
+      if (!show) return;
+      const pageH = pdfCanvas.offsetHeight, offset = pdfCanvas.offsetTop;
+      const count = Number(ruler.height);
+      let top, height;
+      if (lines.length && rulerLine >= 0) {
+        const first = lines[rulerLine], last = lines[Math.min(lines.length - 1, rulerLine + count - 1)];
+        const pad = (first.bottom - first.top) * 0.28;
+        top = (first.top - pad) * pageH;
+        height = (last.bottom - first.top + pad * 2) * pageH;
+      } else {
+        height = count * pageH * 0.032;
+        top = rulerY * pageH - height / 2;
+      }
+      rulerEl.className = "ruler " + ruler.style;
+      rulerEl.style.setProperty("--rgb", ruler.color);
+      rulerEl.style.setProperty("--a", ruler.alpha / 100);
+      rulerEl.style.top = offset + top + "px";
+      rulerEl.style.height = height + "px";
+      // إذا الصفحة أطول من الشاشة، نتمرر مع المسطرة
+      const y = pageWrapper.offsetTop + offset + top, view = pdfStage.clientHeight;
+      if (y < pdfStage.scrollTop + 30 || y + height > pdfStage.scrollTop + view - 60) pdfStage.scrollTo({ top: y - view * 0.35, behavior: "smooth" });
+    }
+    function nearestLine(y) {
+      let best = -1, gap = 0.03;
+      lines.forEach((l, i) => {
+        const g = Math.abs((l.top + l.bottom) / 2 - y);
+        if (g < gap) { gap = g; best = i; }
+      });
+      return best;
+    }
+    function rulerPageReady() {
+      lines = ruler.on ? findLines() : [];
+      if (rulerStart !== null) {
+        rulerLine = rulerStart === "end" ? Math.max(0, lines.length - Number(ruler.height)) : 0;
+        rulerY = rulerStart === "end" ? 0.9 : 0.12;
+        rulerStart = null;
+      } else if (lines.length) {
+        rulerLine = Math.max(0, Math.min(rulerLine, lines.length - 1));
+      }
+      placeRuler();
+    }
+    function stepRuler(dir) {
+      if (turning) return;
+      const size = Number(ruler.height);
+      if (lines.length) {
+        if (rulerLine < 0) rulerLine = Math.max(0, lines.findIndex(l => l.top > rulerY)) - (dir > 0 ? size : 0);
+        const next = rulerLine + dir * size;
+        if (next >= lines.length || (dir < 0 && rulerLine <= 0)) return turnPage(dir);
+        rulerLine = Math.max(0, next);
+      } else {
+        const next = rulerY + dir * size * 0.032;
+        if (next > 0.97 || next < 0.03) return turnPage(dir);
+        rulerY = next;
+      }
+      placeRuler();
+    }
+    function saveRuler() { localStorage.setItem("maktabati_ruler", JSON.stringify(ruler)); }
+    function syncRulerUi() {
+      document.getElementById("rulerBtn").classList.toggle("tool-active", ruler.on);
+      pdfStage.classList.toggle("ruling", ruler.on && drawTool === "select");
+      document.querySelectorAll("#rulerSettings [data-group]").forEach(g => g.querySelectorAll("button").forEach(b => b.classList.toggle("selected", b.dataset.v === ruler[g.dataset.group])));
+      document.getElementById("rulerAlpha").value = ruler.alpha;
+    }
+    document.getElementById("rulerBtn").onclick = () => {
+      ruler.on = !ruler.on;
+      saveRuler();
+      syncRulerUi();
+      rulerStart = "top";
+      if (pdfDoc) rulerPageReady();
+      if (ruler.on) showToast("اضغط تحت المسطرة للسطر التالي، أو اسحبها. شكلها من ⋯");
+    };
+    document.querySelectorAll("#rulerSettings [data-group] button").forEach(b => b.onclick = () => {
+      ruler[b.parentElement.dataset.group] = b.dataset.v;
+      saveRuler();
+      syncRulerUi();
+      placeRuler();
+    });
+    document.getElementById("rulerAlpha").oninput = (e) => {
+      ruler.alpha = Number(e.target.value);
+      saveRuler();
+      placeRuler();
+    };
+    syncRulerUi();
+
+    // السحب نسبي: المسطرة تتحرك بقدر إصبعك، فما يغطي إصبعك الكلام
+    let rulerDrag = null;
+    let rulerMoved = false;
+    pdfStage.addEventListener("pointerdown", (e) => {
+      rulerMoved = false;
+      if (!ruler.on || drawTool !== "select" || !e.isPrimary) return;
+      const center = (rulerEl.offsetTop + rulerEl.offsetHeight / 2 - pdfCanvas.offsetTop) / pdfCanvas.offsetHeight;
+      rulerDrag = { x: e.clientX, y: e.clientY, from: center, active: false };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!rulerDrag || !e.isPrimary) return;
+      const dx = e.clientX - rulerDrag.x, dy = e.clientY - rulerDrag.y;
+      if (!rulerDrag.active) {
+        if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx)) return;
+        rulerDrag.active = rulerMoved = true;
+      }
+      rulerY = Math.max(0.02, Math.min(0.98, rulerDrag.from + dy / pdfCanvas.offsetHeight));
+      rulerLine = -1; // حرة أثناء السحب
+      placeRuler();
+    });
+    function endRulerDrag() {
+      if (rulerDrag?.active) {
+        const near = nearestLine(rulerY); // تستقر على أقرب سطر
+        if (near >= 0) rulerLine = near;
+        placeRuler();
+      }
+      rulerDrag = null;
+    }
+    window.addEventListener("pointerup", endRulerDrag);
+    window.addEventListener("pointercancel", endRulerDrag);
+
     pdfStage.addEventListener("click", (e) => {
-      if (drawTool !== "select" || dragged) return;
+      if (drawTool !== "select" || dragged || rulerMoved) return;
+      if (ruler.on && pageWrapper.contains(e.target)) {
+        const stage = pdfStage.getBoundingClientRect();
+        // أعلى الشاشة يظهر الأزرار، وباقي الصفحة يحرك المسطرة
+        if (e.clientY - stage.top > stage.height * 0.12) {
+          const r = rulerEl.getBoundingClientRect();
+          return stepRuler(e.clientY < r.top ? -1 : 1);
+        }
+        return toggleBars();
+      }
       const x = e.clientX / window.innerWidth;
       // بالماوس: الأطراف تقلب الصفحة. باللمس: الضغط يظهر الأدوات فقط
       if (lastPointer === "mouse" && x < 0.22) goNext(); else if (lastPointer === "mouse" && x > 0.78) goPrev(); else toggleBars();
@@ -2038,7 +2239,7 @@
     document.getElementById("gotoInput").onkeydown = (e) => { if (e.key === "Enter") gotoPage(); };
 
     function setPdfButtons(show) {
-      ["cropBtn", "bookmarkBtn", "pageNoteBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
+      ["cropBtn", "bookmarkBtn", "pageNoteBtn", "rulerSettings"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
     }
 
     window.openBook = async (fileId, name, forcePage = null) => {
@@ -2047,6 +2248,8 @@
       activeBookName = name;
       pdfDoc = null;
       pdfZoom = 1.0;
+      rulerStart = "top";
+      rulerEl.classList.add("hidden");
       enterReading();
       fitBtn.classList.remove("hidden");
       setPdfButtons(true);

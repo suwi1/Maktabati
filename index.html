@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, viewport-fit=cover" />
   <title>مكتبتي</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M25 32c10-4 20-2 25 4 5-6 15-8 25-4v38c-10-4-20-2-25 4-5-6-15-8-25-4V32z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M50 36v38' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -238,10 +238,27 @@
       border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
       display: flex; flex-direction: column;
     }
-    body.is-fullscreen header,
-    body.is-fullscreen #mainToolbar { display: none !important; }
-    body.is-fullscreen main { padding: 0; max-width: 100%; }
-    body.is-fullscreen .reader-container { border-radius: 0; border: none; min-height: 100vh; }
+    /* القارئ يملأ الشاشة: لا تمرير للصفحة نفسها */
+    body.is-reading { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+    body.is-reading header,
+    body.is-reading #mainToolbar { display: none !important; }
+    body.is-reading main {
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      max-width: 100%; min-height: 0; display: flex; flex-direction: column;
+    }
+    body.is-reading #readerView, body.is-reading .reader-container {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+    }
+    body.is-reading .reader-container { border-radius: 0; border: none; }
+    body.is-reading #pdfContainer { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #articleViewer { flex: 1; min-height: 0; overflow: auto; width: 100%; }
+    body.bars-hidden .reader-bar, body.bars-hidden .pdf-nav { display: none; }
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: #000c; color: #fff; padding: 9px 16px; border-radius: 99px;
+      font-size: 0.85rem; z-index: 70; max-width: 92vw; text-align: center; pointer-events: none;
+    }
+    .sync-chip { font-size: 0.78rem; padding: 6px 10px; }
 
     .reader-bar {
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
@@ -259,19 +276,21 @@
     /* منصة عرض PDF + طبقة الرسم والتظليل */
     .pdf-stage {
       background: var(--bg);
-      padding: 16px 10px 80px;
+      padding: 8px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 75vh;
+      direction: ltr;
       overflow: auto;
       position: relative;
       flex: 1;
+      min-height: 0;
+      overscroll-behavior: contain;
     }
+    #pdfLoading { margin: auto; direction: rtl; }
     .page-wrapper {
       position: relative;
-      display: inline-block;
-      border-radius: 8px;
+      margin: auto;
+      flex-shrink: 0;
+      border-radius: 4px;
       overflow: hidden;
       box-shadow: 0 12px 34px -10px rgba(0, 0, 0, 0.35);
       background: #fff;
@@ -295,21 +314,13 @@
 
     /* شريط التنقل العائم بالأسفل */
     .pdf-nav {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
       display: flex;
+      justify-content: center;
       gap: 10px;
       align-items: center;
       padding: 8px 14px;
-      border-radius: 99px;
-      background: var(--surface-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.35);
-      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
     }
     .page-indicator { font-weight: 700; font-size: 0.88rem; color: var(--text); min-width: 96px; text-align: center; }
 
@@ -333,6 +344,21 @@
     .modal textarea { min-height: 130px; resize: vertical; line-height: 1.7; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
+    /* الجوال: شريط القارئ صفّان فقط حتى تكبر مساحة الصفحة */
+    @media (max-width: 640px) {
+      .reader-bar { padding: 6px 8px; gap: 6px; }
+      .reader-bar button { padding: 6px 7px; font-size: 0.8rem; }
+      .reader-bar > div:first-child { width: 100%; }
+      .reader-bar > .reader-tools { width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+      .reader-bar > .reader-tools > * { flex-shrink: 0; }
+      #pdfTools { flex-wrap: nowrap; gap: 4px; }
+      #pageNoteBtn { font-size: 0; }
+      #pageNoteBtn::before { content: "📝"; font-size: 0.82rem; }
+      .reader-bar [data-sync] { margin-inline-start: auto; }
+      #readingTitle { max-width: 140px !important; }
+      .pdf-nav { padding: 6px 10px; }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -351,6 +377,7 @@
         <button class="theme-btn" data-theme="sepia" title="وضع الشمس الدافئ">☀️</button>
         <button class="theme-btn active" data-theme="dark" title="وضع ليلي">🌙</button>
       </div>
+      <button class="secondary sync-chip hidden" data-sync></button>
       <button id="authBtn" class="ghost">ربط Drive</button>
       <button id="logoutBtn" class="secondary hidden">خروج</button>
     </div>
@@ -428,6 +455,7 @@
           <div style="display:flex; align-items:center; gap:8px;">
             <button id="backBtn" class="secondary">→ المكتبة</button>
             <strong id="readingTitle" style="font-size:0.95rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></strong>
+            <button class="secondary sync-chip hidden" data-sync></button>
           </div>
 
           <div class="reader-tools">
@@ -439,6 +467,7 @@
               <button class="secondary" id="toolClear" title="مسح رسم الصفحة">🗑️</button>
               <button class="ghost" id="pageNoteBtn" title="إضافة ملاحظة لهذه الصفحة">📝 ملاحظة</button>
             </div>
+            <button id="fitBtn" class="secondary" title="ملاءمة الصفحة أو العرض">↔ العرض</button>
             <button id="zoomOutBtn" class="secondary" title="تصغير">-</button>
             <button id="zoomInBtn" class="secondary" title="تكبير">+</button>
             <button id="fullScreenBtn" class="secondary" title="ملء الشاشة">⛶</button>
@@ -478,6 +507,8 @@
     </div>
   </div>
 
+  <div id="toast" class="toast hidden"></div>
+
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -486,7 +517,8 @@
     // ====== الإضاءة ======
     const themeBtns = document.querySelectorAll(".theme-btn");
     function applyTheme(theme) {
-      document.body.className = (document.body.classList.contains("is-fullscreen") ? "is-fullscreen " : "") + (theme === "light" ? "" : `theme-${theme}`);
+      document.body.classList.remove("theme-dark", "theme-sepia");
+      if (theme !== "light") document.body.classList.add(`theme-${theme}`);
       themeBtns.forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
       localStorage.setItem("maktabati_theme", theme);
     }
@@ -506,7 +538,7 @@
         document.getElementById("driveTab").classList.toggle("hidden", activeTab !== "driveTab");
         readerView.classList.add("hidden");
         mainToolbar.classList.remove("hidden");
-        document.body.classList.remove("is-fullscreen");
+        leaveReading();
       };
     });
 
@@ -594,15 +626,20 @@
         item.bookName = pendingPageNoteMeta.bookName;
         item.page = pendingPageNoteMeta.page;
       }
+      item.updatedAt = Date.now();
       notes.unshift(item);
       localStorage.setItem("maktabati_notes", JSON.stringify(notes));
       noteModal.classList.add("hidden");
       renderNotes(document.getElementById("searchInput").value.trim().toLowerCase());
+      scheduleSync();
     };
 
     window.deleteNote = (id) => {
       notes = notes.filter(n => n.id !== id);
       localStorage.setItem("maktabati_notes", JSON.stringify(notes));
+      deletedNotes[id] = Date.now();
+      localStorage.setItem("maktabati_deleted_notes", JSON.stringify(deletedNotes));
+      scheduleSync();
       renderNotes(document.getElementById("searchInput").value.trim().toLowerCase());
     };
 
@@ -610,6 +647,8 @@
       const note = notes.find(n => n.id === id);
       if (!note) return;
       currentReaderMode = "article";
+      enterReading();
+      document.getElementById("fitBtn").classList.add("hidden");
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
@@ -621,6 +660,7 @@
       articleViewer.textContent = note.body;
     };
 
+    let deletedNotes = JSON.parse(localStorage.getItem("maktabati_deleted_notes") || "{}");
     renderNotes();
 
     // ====== ملء الشاشة والتكبير ======
@@ -629,12 +669,72 @@
     let pdfZoom = 1.0; // مضاعف نسبي لملاءمة الشاشة
     const articleViewer = document.getElementById("articleViewer");
 
-    document.getElementById("fullScreenBtn").onclick = () => {
-      document.body.classList.toggle("is-fullscreen");
-      if (currentReaderMode === "pdf" && pdfDoc) {
-        setTimeout(() => renderPdfPage(pdfPageNum), 100);
-      }
+    let fitMode = localStorage.getItem("maktabati_fit") || "page"; // page | width
+    const fitBtn = document.getElementById("fitBtn");
+    function updateFitBtn() { fitBtn.textContent = fitMode === "page" ? "↔ العرض" : "📄 الصفحة"; }
+    updateFitBtn();
+    fitBtn.onclick = () => {
+      fitMode = fitMode === "page" ? "width" : "page";
+      localStorage.setItem("maktabati_fit", fitMode);
+      pdfZoom = 1.0;
+      updateFitBtn();
+      rerender();
     };
+
+    function rerender() {
+      if (currentReaderMode === "pdf" && pdfDoc && !readerView.classList.contains("hidden")) renderPdfPage(pdfPageNum);
+    }
+    let resizeTimer = null;
+    function scheduleRerender() { clearTimeout(resizeTimer); resizeTimer = setTimeout(rerender, 150); }
+    window.addEventListener("resize", scheduleRerender);
+
+    let toastTimer = null;
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    // ملء الشاشة: يخفي الأشرطة، ويطلب ملء شاشة حقيقي من المتصفح إن كان يدعمه
+    let immersive = false;
+    function setImmersive(on) {
+      immersive = on;
+      document.body.classList.toggle("bars-hidden", on);
+      const root = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      try {
+        let r;
+        if (on && !fsEl && enter) r = enter.call(root);
+        if (!on && fsEl && exit) r = exit.call(document);
+        if (r && r.catch) r.catch(() => {});
+      } catch (e) {}
+      if (on) showToast("اضغط وسط الصفحة لإظهار الأزرار");
+      scheduleRerender();
+    }
+    document.getElementById("fullScreenBtn").onclick = () => setImmersive(!immersive);
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && immersive) setImmersive(false);
+      scheduleRerender();
+    }));
+    function toggleBars() {
+      if (!immersive) return;
+      document.body.classList.toggle("bars-hidden");
+      scheduleRerender();
+    }
+    function enterReading() {
+      document.body.classList.add("is-reading");
+      window.scrollTo(0, 0);
+    }
+    function leaveReading() {
+      if (immersive) setImmersive(false);
+      document.body.classList.remove("is-reading", "bars-hidden");
+    }
+    articleViewer.addEventListener("click", toggleBars);
+
     document.getElementById("zoomInBtn").onclick = () => {
       if (currentReaderMode === "article") {
         readerFontSize = Math.min(2.2, readerFontSize + 0.15);
@@ -671,6 +771,7 @@
     const statusText = document.getElementById("statusText");
 
     window.onload = () => {
+      setSyncStatus("");
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
       if (accessToken) showDriveApp();
     };
@@ -682,11 +783,12 @@
         callback: (resp) => {
           if (resp.error) { alert("خطأ في تسجيل الدخول: " + resp.error); return; }
           accessToken = resp.access_token;
+          needsLogin = false;
           localStorage.setItem("maktabati_token", accessToken);
           showDriveApp();
         },
       });
-      tokenClient.requestAccessToken();
+      tokenClient.requestAccessToken({ prompt: "" });
     }
 
     authBtn.onclick = initAuth;
@@ -694,6 +796,8 @@
     logoutBtn.onclick = () => {
       localStorage.removeItem("maktabati_token");
       accessToken = null;
+      needsLogin = false;
+      setSyncStatus("");
       driveLoginBox.classList.remove("hidden");
       driveAppBox.classList.add("hidden");
       authBtn.classList.remove("hidden");
@@ -706,13 +810,14 @@
       authBtn.classList.add("hidden");
       logoutBtn.classList.remove("hidden");
       await ensureFolder();
+      await syncNow();
       await loadBooks();
     }
 
     async function ensureFolder() {
       if (folderId) return folderId;
       const q = encodeURIComponent("name='Maktabati' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=createdTime`, {
         headers: { Authorization: `Bearer ${accessToken}` }
       });
       if (res.status === 401) { logoutBtn.click(); return; }
@@ -754,10 +859,254 @@
     }
 
     function saveProgress(fileId, name, page, total) {
-      bookProgress[fileId] = { name, page, total, updatedAt: Date.now() };
+      const old = bookProgress[fileId];
+      const moved = !old || old.page !== page || old.total !== total;
+      // updatedAt يتغير فقط إذا تغيرت الصفحة، حتى لا يغلب جهازٌ قديم الأحدث
+      bookProgress[fileId] = { name, page, total, updatedAt: moved ? Date.now() : (old.updatedAt || 0), openedAt: Date.now() };
       localStorage.setItem("maktabati_progress", JSON.stringify(bookProgress));
       localStorage.setItem("maktabati_last_book", fileId);
+      scheduleSync();
     }
+
+    // ====== تخزين الرسم (IndexedDB: مساحة أكبر بكثير من localStorage) ======
+    let drawings = {}; // "bookId|page" => { data, updatedAt }   (data = null يعني ممسوح)
+    const dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open("maktabati", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("draw");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    async function putDrawing(key, value) {
+      drawings[key] = value;
+      const db = await dbPromise;
+      const fail = () => showToast("تعذر حفظ الرسم على هذا الجهاز");
+      if (!db) { fail(); return; }
+      const tx = db.transaction("draw", "readwrite");
+      tx.objectStore("draw").put(value, key);
+      tx.onerror = tx.onabort = fail;
+    }
+    const drawingsReady = (async () => {
+      const db = await dbPromise;
+      if (db) {
+        await new Promise((resolve) => {
+          const req = db.transaction("draw").objectStore("draw").openCursor();
+          req.onsuccess = () => {
+            const c = req.result;
+            if (!c) return resolve();
+            drawings[c.key] = c.value;
+            c.continue();
+          };
+          req.onerror = () => resolve();
+        });
+      }
+      // نقل الرسومات القديمة المحفوظة في localStorage
+      const oldKeys = Object.keys(localStorage).filter(k => k.startsWith("maktabati_draw_"));
+      for (const k of oldKeys) {
+        const rest = k.slice("maktabati_draw_".length);
+        const cut = rest.lastIndexOf("_");
+        const key = rest.slice(0, cut) + "|" + rest.slice(cut + 1);
+        if (!drawings[key]) await putDrawing(key, { data: localStorage.getItem(k), updatedAt: 1 });
+        if (db) localStorage.removeItem(k);
+      }
+    })();
+
+    // ====== المزامنة مع Drive ======
+    // ملف للصفحات والملاحظات، وملف مستقل لرسومات كل كتاب
+    const DATA_FILE = "maktabati-data.json";
+    const DRAW_PREFIX = "maktabati-draw-";
+    let needsLogin = false;
+    let syncTimer = null;
+    let syncing = null;
+    let syncAgain = false;
+
+    function setSyncStatus(text) {
+      document.querySelectorAll("[data-sync]").forEach(b => {
+        b.textContent = text;
+        b.classList.toggle("hidden", !text);
+      });
+    }
+    document.querySelectorAll("[data-sync]").forEach(b => b.onclick = () => needsLogin ? initAuth() : syncNow());
+
+    async function driveFetch(url, options = {}) {
+      const res = await fetch(url, { ...options, cache: "no-store", headers: { ...(options.headers || {}), Authorization: `Bearer ${accessToken}` } });
+      if (res.status === 401) needsLogin = true;
+      if (!res.ok) throw new Error("Drive " + res.status);
+      return res;
+    }
+
+    async function listDataFiles() {
+      const files = [];
+      let pageToken = "";
+      do {
+        const q = encodeURIComponent(`'${folderId}' in parents and mimeType='application/json' and trashed=false`);
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&pageSize=1000&fields=nextPageToken,files(id,name,modifiedTime)${pageToken ? "&pageToken=" + pageToken : ""}`);
+        const data = await res.json();
+        files.push(...(data.files || []));
+        pageToken = data.nextPageToken || "";
+      } while (pageToken);
+      return files;
+    }
+
+    async function readJson(id) {
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`);
+      return res.json();
+    }
+
+    async function writeJson(id, name, content) {
+      const body = JSON.stringify(content);
+      if (id) {
+        await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body
+        });
+        return;
+      }
+      const form = new FormData();
+      form.append("metadata", new Blob([JSON.stringify({ name, parents: [folderId], mimeType: "application/json" })], { type: "application/json" }));
+      form.append("file", new Blob([body], { type: "application/json" }));
+      await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", body: form });
+    }
+
+    // الأحدث يغلب، عنصراً عنصراً
+    function mergeNewest(target, source) {
+      for (const [k, v] of Object.entries(source || {})) {
+        const cur = target[k];
+        if (!cur || (v.updatedAt || 0) > (cur.updatedAt || 0)) target[k] = v;
+      }
+      return target;
+    }
+    const stable = (v) => JSON.stringify(v, (k, x) =>
+      x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+
+    async function syncData(files) {
+      const mine = files.filter(f => f.name === DATA_FILE);
+      const remotes = [];
+      for (const f of mine) remotes.push(await readJson(f.id));
+
+      // من هنا إلى الكتابة لا يوجد await، فلا يضيع تعديل حدث أثناء القراءة
+      const stamp = (n) => ({ ...n, updatedAt: n.updatedAt || Number(n.id) || 0 });
+      const noteMap = mergeNewest({}, Object.fromEntries(notes.map(n => [n.id, stamp(n)])));
+      const deleted = { ...deletedNotes };
+      for (const r of remotes) {
+        mergeNewest(noteMap, Object.fromEntries((r.notes || []).map(n => [n.id, n])));
+        for (const [id, t] of Object.entries(r.deletedNotes || {})) deleted[id] = Math.max(deleted[id] || 0, t);
+        for (const [id, p] of Object.entries(r.progress || {})) {
+          const cur = bookProgress[id];
+          const openedAt = Math.max(cur?.openedAt || 0, p.openedAt || 0);
+          const win = !cur || (p.updatedAt || 0) > (cur.updatedAt || 0) ? p : cur;
+          bookProgress[id] = { ...win, openedAt };
+        }
+      }
+      const before = stable(notes);
+      notes = Object.values(noteMap)
+        .filter(n => !(n.id in deleted))
+        .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+      deletedNotes = deleted;
+      localStorage.setItem("maktabati_notes", JSON.stringify(notes));
+      localStorage.setItem("maktabati_deleted_notes", JSON.stringify(deletedNotes));
+      localStorage.setItem("maktabati_progress", JSON.stringify(bookProgress));
+      const last = Object.entries(bookProgress).sort((a, b) => (b[1].openedAt || b[1].updatedAt || 0) - (a[1].openedAt || a[1].updatedAt || 0))[0];
+      if (last) localStorage.setItem("maktabati_last_book", last[0]);
+      if (before !== stable(notes)) renderNotes(document.getElementById("searchInput").value.trim().toLowerCase());
+
+      const merged = { version: 1, progress: bookProgress, notes, deletedNotes };
+      if (mine.length !== 1 || stable(remotes[0]) !== stable(merged)) {
+        await writeJson(mine[0]?.id, DATA_FILE, merged);
+      }
+    }
+
+    const drawSeen = JSON.parse(localStorage.getItem("maktabati_draw_seen") || "{}");
+
+    async function syncDrawings(files) {
+      await drawingsReady;
+      const byBook = {};
+      for (const f of files) {
+        if (f.name.startsWith(DRAW_PREFIX)) (byBook[f.name.slice(DRAW_PREFIX.length, -5)] ||= []).push(f);
+      }
+      const localBooks = new Set(Object.keys(drawings).map(k => k.split("|")[0]));
+      for (const bookId of new Set([...localBooks, ...Object.keys(byBook)])) {
+        const remoteFiles = byBook[bookId] || [];
+        const localMax = Math.max(0, ...Object.entries(drawings).filter(([k]) => k.startsWith(bookId + "|")).map(([, v]) => v.updatedAt));
+        const signature = remoteFiles.map(f => f.id + f.modifiedTime).join() + "/" + localMax;
+        if (drawSeen[bookId] === signature) continue; // لا جديد في الطرفين
+
+        const remote = {};
+        for (const f of remoteFiles) mergeNewest(remote, (await readJson(f.id)).pages);
+        const mine = {};
+        for (const [k, v] of Object.entries(drawings)) {
+          const [b, page] = k.split("|");
+          if (b === bookId) mine[page] = v;
+        }
+        const merged = mergeNewest({ ...remote }, mine);
+        let changedHere = false;
+        for (const [page, v] of Object.entries(merged)) {
+          const key = bookId + "|" + page;
+          if (drawings[key]?.updatedAt === v.updatedAt) continue;
+          if ((drawings[key]?.updatedAt || 0) > v.updatedAt) continue;
+          await putDrawing(key, v);
+          if (bookId === activeBookId && Number(page) === pdfPageNum) changedHere = true;
+        }
+        if (changedHere) paintSavedDrawing();
+        if (stable(merged) !== stable(remote) || remoteFiles.length > 1) {
+          await writeJson(remoteFiles[0]?.id, DRAW_PREFIX + bookId + ".json", { pages: merged });
+          // التوقيع يُحدَّث في المزامنة التالية بعد معرفة وقت التعديل الجديد
+          delete drawSeen[bookId];
+        } else {
+          drawSeen[bookId] = signature;
+        }
+      }
+      localStorage.setItem("maktabati_draw_seen", JSON.stringify(drawSeen));
+    }
+
+    function scheduleSync() {
+      if (!accessToken) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncNow, 1500);
+    }
+
+    function syncNow() {
+      clearTimeout(syncTimer);
+      if (!accessToken || !folderId) return Promise.resolve();
+      if (syncing) { syncAgain = true; return syncing; }
+      setSyncStatus("⏳ مزامنة");
+      syncing = (async () => {
+        try {
+          do {
+            syncAgain = false;
+            const files = await listDataFiles();
+            await syncData(files);
+            await syncDrawings(files);
+          } while (syncAgain);
+          setSyncStatus("✅ متزامن");
+        } catch (err) {
+          console.warn(err);
+          setSyncStatus(needsLogin ? "⚠️ اضغط لإعادة الربط" : "⚠️ لم تتم المزامنة");
+        } finally {
+          syncing = null;
+        }
+      })();
+      return syncing;
+    }
+
+    function refreshLibraryViews() {
+      if (!readerView.classList.contains("hidden")) return;
+      renderContinueReading();
+      renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+    }
+    window.addEventListener("online", syncNow);
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "hidden") { syncNow(); return; }
+      await syncNow();
+      refreshLibraryViews();
+      // إذا قرأت في جهاز آخر وأنت فاتح الكتاب هنا، انتقل لآخر صفحة
+      const p = activeBookId && bookProgress[activeBookId];
+      if (p && pdfDoc && currentReaderMode === "pdf" && !readerView.classList.contains("hidden") && p.page !== pdfPageNum && p.page <= pdfDoc.numPages) {
+        pdfPageNum = p.page;
+        renderPdfPage(pdfPageNum);
+        showToast(`انتقلت إلى صفحة ${p.page} (من جهاز آخر)`);
+      }
+    });
 
     document.querySelectorAll("#statusFilters .chip").forEach(chip => {
       chip.onclick = () => {
@@ -838,7 +1187,7 @@
       });
     }
 
-    document.getElementById("refreshBtn").onclick = loadBooks;
+    document.getElementById("refreshBtn").onclick = async () => { await syncNow(); await loadBooks(); };
 
     document.getElementById("uploadBtn").onclick = async () => {
       const file = document.getElementById("fileInput").files[0];
@@ -889,7 +1238,9 @@
     document.getElementById("toolClear").onclick = () => {
       if (!activeBookId) return;
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      localStorage.removeItem(`maktabati_draw_${activeBookId}_${pdfPageNum}`);
+      paintToken++;
+      putDrawing(`${activeBookId}|${pdfPageNum}`, { data: null, updatedAt: Date.now() });
+      scheduleSync();
     };
 
     function getDrawPos(e) {
@@ -931,9 +1282,8 @@
       isDrawing = false;
       drawCtx.closePath();
       if (activeBookId) {
-        try {
-          localStorage.setItem(`maktabati_draw_${activeBookId}_${pdfPageNum}`, drawCanvas.toDataURL("image/png"));
-        } catch (err) {}
+        putDrawing(`${activeBookId}|${pdfPageNum}`, { data: drawCanvas.toDataURL("image/png"), updatedAt: Date.now() });
+        scheduleSync();
       }
     }
     drawCanvas.addEventListener("mousedown", startDraw);
@@ -943,14 +1293,43 @@
     drawCanvas.addEventListener("touchmove", moveDraw, { passive: false });
     window.addEventListener("touchend", endDraw);
 
+    let renderTask = null;
+    let renderSeq = 0;
+    let paintToken = 0;
+    function paintSavedDrawing() {
+      if (isDrawing) return;
+      const token = ++paintToken;
+      const saved = activeBookId ? drawings[`${activeBookId}|${pdfPageNum}`]?.data : null;
+      if (!saved) { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); return; }
+      const img = new Image();
+      img.onload = () => {
+        if (token !== paintToken) return;
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+      };
+      img.src = saved;
+    }
+
     async function renderPdfPage(num) {
       if (!pdfDoc) return;
-      const page = await pdfDoc.getPage(num);
+      const seq = ++renderSeq;
+      const doc = pdfDoc;
+      const page = await doc.getPage(num);
+      await drawingsReady;
+      if (renderTask) {
+        renderTask.cancel();
+        await renderTask.promise.catch(() => {});
+      }
+      if (seq !== renderSeq) return;
 
-      // حساب العرض المثالي لملاءمة الشاشة بدقة Retina كاملة
-      const stageWidth = Math.max(300, document.getElementById("pdfStage").clientWidth - 28);
+      // "الصفحة": كاملة داخل الشاشة بدون تمرير. "العرض": بعرض الشاشة
+      const stage = document.getElementById("pdfStage");
+      const availW = Math.max(200, stage.clientWidth - 16);
+      const availH = Math.max(200, stage.clientHeight - 16);
       const baseViewport = page.getViewport({ scale: 1 });
-      const fitScale = Math.min(stageWidth / baseViewport.width, 1.8) * pdfZoom;
+      let fitScale = availW / baseViewport.width;
+      if (fitMode === "page") fitScale = Math.min(fitScale, availH / baseViewport.height);
+      fitScale *= pdfZoom;
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
       const viewport = page.getViewport({ scale: fitScale });
@@ -963,16 +1342,19 @@
       drawCanvas.height = pdfCanvas.height;
 
       pdfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      await page.render({ canvasContext: pdfCtx, viewport }).promise;
+      pageWrapper.classList.remove("hidden");
+      pdfLoading.classList.add("hidden");
+      renderTask = page.render({ canvasContext: pdfCtx, viewport });
+      try {
+        await renderTask.promise;
+      } catch (e) {
+        if (e && e.name === "RenderingCancelledException") return;
+        throw e;
+      }
+      if (seq !== renderSeq) return;
 
       // استرجاع الرسم أو التظليل المحفوظ لهذه الصفحة
-      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      const savedDraw = activeBookId ? localStorage.getItem(`maktabati_draw_${activeBookId}_${num}`) : null;
-      if (savedDraw) {
-        const img = new Image();
-        img.onload = () => drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
-        img.src = savedDraw;
-      }
+      paintSavedDrawing();
 
       pdfLoading.classList.add("hidden");
       pageWrapper.classList.remove("hidden");
@@ -999,13 +1381,13 @@
       if (pdfPageNum <= 1) return;
       pdfPageNum--;
       renderPdfPage(pdfPageNum);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("pdfStage").scrollTo(0, 0);
     }
     function goNext() {
       if (!pdfDoc || pdfPageNum >= pdfDoc.numPages) return;
       pdfPageNum++;
       renderPdfPage(pdfPageNum);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("pdfStage").scrollTo(0, 0);
     }
     document.getElementById("prevPageBtn").onclick = goPrev;
     document.getElementById("nextPageBtn").onclick = goNext;
@@ -1021,7 +1403,7 @@
         e.preventDefault();
         goPrev();
       } else if (e.code === "Escape") {
-        document.body.classList.remove("is-fullscreen");
+        if (immersive) setImmersive(false);
       }
     });
 
@@ -1035,11 +1417,18 @@
     pdfStage.addEventListener("touchend", (e) => {
       if (drawTool !== "select") return;
       const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 65) {
+      // لا تقلب الصفحة أثناء التحريك داخل صفحة مكبّرة
+      if (Math.abs(diff) > 65 && pdfStage.scrollWidth <= pdfStage.clientWidth + 2) {
         if (diff > 0) goNext(); // سحب لليمين يقلب التالية في القراءة العربية
         else goPrev();
       }
     }, { passive: true });
+
+    pdfStage.addEventListener("click", (e) => {
+      if (drawTool !== "select") return;
+      const x = e.clientX / window.innerWidth;
+      if (x > 0.25 && x < 0.75) toggleBars();
+    });
 
     window.openBookAtPage = async (fileId, name, pageNum) => {
       await openBook(fileId, name, pageNum);
@@ -1049,6 +1438,10 @@
       currentReaderMode = "pdf";
       activeBookId = fileId;
       activeBookName = name;
+      pdfDoc = null;
+      pdfZoom = 1.0;
+      enterReading();
+      fitBtn.classList.remove("hidden");
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
@@ -1068,6 +1461,7 @@
         });
         if (!res.ok) throw new Error("فشل التحميل");
         const arrayBuffer = await res.arrayBuffer();
+        await syncNow(); // آخر صفحة من أي جهاز قبل الفتح
         pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         const saved = bookProgress[fileId];
         pdfPageNum = forcePage || (saved && saved.page >= 1 && saved.page <= pdfDoc.numPages ? saved.page : 1);
@@ -1078,7 +1472,8 @@
     };
 
     document.getElementById("backBtn").onclick = () => {
-      document.body.classList.remove("is-fullscreen");
+      leaveReading();
+      scheduleSync();
       readerView.classList.add("hidden");
       mainToolbar.classList.remove("hidden");
       document.getElementById("pdfTools").classList.add("hidden");

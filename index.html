@@ -478,10 +478,7 @@
     .range-row input { flex: 1; margin: 0; padding: 0; accent-color: var(--primary); }
     .sheet .modal { max-height: 85dvh; overflow: auto; }
 
-    /* زر صغير ثابت يرجّع الأزرار وهي مخفية */
-    #barsHandle { display: none; position: fixed; left: 3px; top: calc(3px + env(safe-area-inset-top)); z-index: 40; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; border: 0; background: rgba(90,90,90,.35); color: #fff; font-size: 16px; line-height: 1; }
-    #barsHandle::after { content: ""; position: absolute; inset: -9px; }
-    body.is-reading.bars-hidden #barsHandle { display: flex; align-items: center; justify-content: center; }
+    .pdf-stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     #fitSettings button.selected { border-color: var(--primary); border-width: 2px; }
     /* تعبئة الشاشة: الصفحة تأخذ كل المساحة، والأشرطة تطلع فوقها عند الضغط */
     body.filling .pdf-stage, body.theme-sepia.filling .pdf-stage { padding: 0; }
@@ -706,7 +703,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <button id="barsHandle" type="button" title="إظهار الأزرار" aria-label="إظهار الأزرار">⋯</button>
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -884,7 +880,7 @@
       syncFitUi();
       document.body.classList.toggle("bars-hidden", fitMode === "fill" || document.body.classList.contains("theme-dark"));
       moreModal.classList.add("hidden");
-      if (fitMode === "fill") showToast("زر ⋯ الصغير فوق يرجّع الأزرار");
+      if (fitMode === "fill") showToast("ضغطة مطولة تظهر الأزرار");
       scheduleRerender();
     });
 
@@ -919,7 +915,7 @@
         if (!on && fsEl && exit) r = exit.call(document);
         if (r && r.catch) r.catch(() => {});
       } catch (e) {}
-      if (on) showToast("زر ⋯ الصغير فوق يرجّع الأزرار");
+      if (on) showToast("ضغطة مطولة تظهر الأزرار");
       scheduleRerender();
     }
     document.getElementById("fullScreenBtn").onclick = () => setImmersive(!immersive);
@@ -2029,7 +2025,7 @@
       syncRulerUi();
       rulerStart = "top";
       if (pdfDoc) rulerPageReady();
-      if (ruler.on) showToast("اضغط أي مكان للسطر التالي، واسحب لفوق للرجوع. شكلها من ⋯");
+      if (ruler.on) showToast("اضغط للسطر التالي، واسحب لفوق للرجوع. ضغطة مطولة تظهر الأزرار");
     };
     document.querySelectorAll("#rulerSettings [data-group] button").forEach(b => b.onclick = () => {
       ruler[b.parentElement.dataset.group] = b.dataset.v;
@@ -2075,15 +2071,26 @@
     window.addEventListener("pointerup", endRulerDrag);
     window.addEventListener("pointercancel", endRulerDrag);
 
-    document.getElementById("barsHandle").onclick = () => toggleBars();
+    // ضغطة مطولة (نص ثانية بدون حركة) تظهر الأزرار أو تخفيها
+    let press = null, longPressed = false;
+    const cancelPress = () => { if (press) clearTimeout(press.timer); press = null; };
+    pdfStage.addEventListener("pointerdown", (e) => {
+      const second = !!press;
+      cancelPress();
+      longPressed = false;
+      if (second || !e.isPrimary || drawTool !== "select") return;
+      press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { press = null; longPressed = true; toggleBars(); }, 500) };
+    });
+    window.addEventListener("pointermove", (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
+    window.addEventListener("pointerup", cancelPress);
+    window.addEventListener("pointercancel", cancelPress);
+    pdfStage.addEventListener("contextmenu", (e) => { if (drawTool === "select") e.preventDefault(); });
 
     pdfStage.addEventListener("click", (e) => {
+      if (longPressed) { longPressed = false; return; }
       if (drawTool !== "select" || dragged || rulerMoved) return;
       if (ruler.on) {
-        const stage = pdfStage.getBoundingClientRect();
-        // أعلى الشاشة يظهر الأزرار، وأي ضغطة غيرها تنزل للسطر التالي (للرجوع: اسحب لفوق)
-        if (e.clientY - stage.top > stage.height * 0.12) return stepRuler(1);
-        return toggleBars();
+        return stepRuler(1); // أي ضغطة تنزل سطر، وللرجوع اسحب لفوق
       }
       const x = e.clientX / window.innerWidth;
       // بالماوس: الأطراف تقلب الصفحة. باللمس: الضغط يظهر الأدوات فقط
@@ -2299,7 +2306,8 @@
       setTool("select");
       syncFitUi();
       document.body.classList.toggle("bars-hidden", fitMode === "fill" || document.body.classList.contains("theme-dark"));
-      if (document.body.classList.contains("theme-dark")) showToast("اضغط الصفحة للأدوات");
+      if (fitMode === "fill" || ruler.on) setTimeout(() => showToast("ضغطة مطولة تظهر الأزرار"), 600);
+      else if (document.body.classList.contains("theme-dark")) showToast("اضغط الصفحة للأدوات");
 
       try {
         let blob = await bookStore("readonly", s => s.get(fileId));

@@ -5,33 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مكتبتي</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M25 32c10-4 20-2 25 4 5-6 15-8 25-4v38c-10-4-20-2-25 4-5-6-15-8-25-4V32z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M50 36v38' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M25 32c10-4 20-2 25 4 5-6 15-8 25-4v38c-10-4-20-2-25 4-5-6-15-8-25-4V32z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M50 36v38' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #f6f7fb;
       --surface: #ffffff;
-      --surface-glass: rgba(255, 255, 255, 0.82);
+      --surface-glass: rgba(255, 255, 255, 0.85);
       --text: #0f172a;
       --muted: #64748b;
-      --border: rgba(15, 23, 42, 0.08);
+      --border: rgba(15, 23, 42, 0.09);
       --primary: #4f46e5;
       --primary-soft: rgba(79, 70, 229, 0.1);
       --primary-hover: #4338ca;
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.12);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.1);
       --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
       --radius: 18px;
+      --pdf-filter: none;
     }
     body.theme-sepia {
       --bg: #f3ead8;
       --surface: #faf4e6;
-      --surface-glass: rgba(250, 244, 230, 0.86);
+      --surface-glass: rgba(250, 244, 230, 0.88);
       --text: #3d2c1e;
       --muted: #7c6650;
       --border: rgba(61, 44, 30, 0.12);
@@ -39,18 +45,20 @@
       --primary-soft: rgba(180, 83, 9, 0.12);
       --primary-hover: #92400e;
       --shadow: 0 10px 30px -10px rgba(61, 44, 30, 0.1);
+      --pdf-filter: sepia(0.38) brightness(0.96) contrast(0.95);
     }
     body.theme-dark {
       --bg: #0b1120;
       --surface: #131c31;
-      --surface-glass: rgba(19, 28, 49, 0.8);
+      --surface-glass: rgba(19, 28, 49, 0.82);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --border: rgba(241, 245, 249, 0.08);
+      --border: rgba(241, 245, 249, 0.09);
       --primary: #6366f1;
       --primary-soft: rgba(99, 102, 241, 0.16);
       --primary-hover: #818cf8;
       --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+      --pdf-filter: invert(0.9) hue-rotate(180deg) brightness(0.92) contrast(0.92);
     }
     * { box-sizing: border-box; font-family: 'Tajawal', system-ui, sans-serif; }
     body {
@@ -63,12 +71,11 @@
       transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* الشريط العلوي الزجاجي */
     header {
       background: var(--surface-glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      padding: 14px 24px;
+      padding: 12px 22px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -77,7 +84,7 @@
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
@@ -86,10 +93,10 @@
       color: #fff; display: flex; align-items: center; justify-content: center;
       font-size: 1.2rem; box-shadow: 0 6px 16px -4px rgba(99, 102, 241, 0.5);
     }
-    .brand h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.3px; }
-    .brand span { font-size: 0.78rem; color: var(--muted); display: block; margin-top: -2px; }
+    .brand h1 { margin: 0; font-size: 1.28rem; font-weight: 800; }
+    .brand span { font-size: 0.76rem; color: var(--muted); display: block; margin-top: -2px; }
 
-    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .theme-group {
       display: flex; background: var(--bg); border: 1px solid var(--border);
       border-radius: 12px; padding: 3px; gap: 2px;
@@ -97,18 +104,17 @@
     .theme-btn {
       background: transparent; color: var(--text); border: none;
       padding: 6px 10px; border-radius: 9px; cursor: pointer; font-size: 0.95rem;
-      transition: all 0.2s;
     }
     .theme-btn.active { background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 
     button {
       background: var(--primary); color: #fff; border: none;
-      padding: 9px 16px; border-radius: 12px; cursor: pointer;
+      padding: 9px 15px; border-radius: 12px; cursor: pointer;
       font-size: 0.9rem; font-weight: 700; transition: all 0.2s ease;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     button:hover { background: var(--primary-hover); transform: translateY(-1px); }
-    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
     button.ghost { background: var(--primary-soft); color: var(--primary); }
     button.ghost:hover { background: var(--primary); color: #fff; }
     button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
@@ -116,12 +122,11 @@
     button.danger-soft { background: var(--danger-soft); color: var(--danger); }
     button.danger-soft:hover { background: var(--danger); color: #fff; }
 
-    main { flex: 1; padding: 24px 20px 60px; max-width: 1080px; width: 100%; margin: 0 auto; }
+    main { flex: 1; padding: 22px 18px 60px; max-width: 1120px; width: 100%; margin: 0 auto; }
 
-    /* شريط الأدوات والتبويبات */
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
-      align-items: center; margin-bottom: 22px;
+      align-items: center; margin-bottom: 20px;
     }
     .tabs {
       display: inline-flex; background: var(--surface); padding: 4px;
@@ -134,9 +139,7 @@
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-btn:hover:not(.active) { color: var(--text); background: var(--bg); transform: none; }
 
-    .search-box {
-      position: relative; flex: 1; max-width: 320px; min-width: 200px;
-    }
+    .search-box { position: relative; flex: 1; max-width: 320px; min-width: 200px; }
     .search-box input {
       width: 100%; padding: 10px 38px 10px 14px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -148,53 +151,90 @@
       transform: translateY(-50%); font-size: 0.85rem; opacity: 0.6;
     }
 
-    /* شبكة البطاقات */
+    /* أزرار التصفية حسب حالة القراءة */
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     .section-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+      align-items: center; margin-bottom: 16px;
     }
     .section-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
     .badge {
       background: var(--primary-soft); color: var(--primary);
-      padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
     }
+    .badge.done { background: var(--success-soft); color: var(--success); }
 
+    /* شريط متابعة القراءة */
+    .continue-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 22px;
+      box-shadow: var(--shadow); display: flex; flex-wrap: wrap;
+      gap: 16px; align-items: center; justify-content: space-between;
+    }
+    .continue-info { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+    .continue-thumb {
+      width: 58px; height: 80px; border-radius: 8px; overflow: hidden;
+      background: var(--bg); border: 1px solid var(--border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .continue-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* شبكة الكتب والمقالات */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
       gap: 18px;
     }
     .book-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
       display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .book-card:hover { transform: translateY(-3px); border-color: var(--primary); }
     .card-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+
     .cover {
-      width: 52px; height: 68px; border-radius: 10px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem; color: #fff; font-weight: 800;
-      box-shadow: 0 6px 14px -4px rgba(0,0,0,0.2);
+      width: 64px; height: 90px; border-radius: 10px; flex-shrink: 0;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; color: #fff; font-weight: 800;
+      box-shadow: 0 6px 16px -4px rgba(0,0,0,0.25); background: var(--bg);
     }
+    .cover img { width: 100%; height: 100%; object-fit: cover; }
     .cover.c1 { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
     .cover.c2 { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
     .cover.c3 { background: linear-gradient(135deg, #f59e0b, #d97706); }
     .cover.c4 { background: linear-gradient(135deg, #10b981, #059669); }
-    .card-title { font-weight: 800; font-size: 1.02rem; margin: 0 0 6px; line-height: 1.4; }
+
+    .card-title { font-weight: 800; font-size: 1rem; margin: 0 0 6px; line-height: 1.4; }
     .card-excerpt {
-      font-size: 0.86rem; color: var(--muted); line-height: 1.65;
+      font-size: 0.84rem; color: var(--muted); line-height: 1.6;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
     }
+    .progress-wrap { margin-top: 8px; }
+    .progress-bar {
+      width: 100%; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden;
+      margin-bottom: 4px; border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
+    .progress-fill.done { background: var(--success); }
+    .progress-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
     .card-actions {
       display: flex; justify-content: space-between; align-items: center;
       padding-top: 12px; border-top: 1px solid var(--border); gap: 8px;
     }
 
-    /* صندوق Google Drive */
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
       margin-bottom: 20px;
     }
     .empty-state {
@@ -203,23 +243,46 @@
       border-radius: var(--radius);
     }
 
-    /* نافذة القراءة */
+    /* قارئ PDF المدمج */
     .reader-container {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
     }
     .reader-bar {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
-      align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border);
+      align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border);
+      background: var(--surface);
     }
     .reader-body {
       padding: 36px 28px; max-width: 760px; margin: 0 auto;
       font-family: 'Amiri', 'Tajawal', serif; font-size: 1.35rem;
       line-height: 2.1; white-space: pre-wrap;
     }
-    .pdf-frame { width: 100%; height: 78vh; border: none; background: #fff; }
+    .pdf-stage {
+      background: var(--bg);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 70vh;
+      overflow-x: auto;
+    }
+    #pdfCanvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+      filter: var(--pdf-filter);
+      transition: filter 0.3s ease;
+    }
+    .pdf-nav {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: center; padding: 14px 18px;
+      border-top: 1px solid var(--border); background: var(--surface);
+    }
+    .page-indicator { font-weight: 700; font-size: 0.92rem; color: var(--text); min-width: 110px; text-align: center; }
 
-    /* النافذة المنبثقة (Modal) */
+    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(6px); display: flex; align-items: center;
@@ -242,9 +305,9 @@
 
     .hidden { display: none !important; }
     @media (max-width: 600px) {
-      header { padding: 12px 16px; }
-      main { padding: 16px 14px 50px; }
-      .reader-body { padding: 24px 18px; }
+      header { padding: 12px 14px; }
+      main { padding: 16px 12px 50px; }
+      .reader-body { padding: 24px 16px; }
     }
   </style>
 </head>
@@ -291,26 +354,38 @@
       <div id="notesList" class="grid"></div>
     </section>
 
-    <!-- قسم Google Drive -->
+    <!-- قسم كتب PDF -->
     <section id="driveTab" class="hidden">
       <div id="driveLoginBox" class="empty-state">
         <div style="font-size:2.4rem; margin-bottom:10px;">☁️</div>
         <h3 style="margin:0 0 8px; color:var(--text);">مزامنة كتب PDF مع Google Drive</h3>
-        <p style="margin:0 0 18px;">اربط حسابك لتظهر جميع كتبك هنا وتقرأها من الويندوز والآيفون والآيباد بنفس الترتيب.</p>
+        <p style="margin:0 0 18px;">اربط حسابك لتظهر جميع كتبك هنا بأغلفتها الحقيقية، مع حفظ تلقائي لآخر صفحة توقفت عندها.</p>
         <button id="driveLoginBtn">تسجيل الدخول بـ Google</button>
       </div>
 
       <div id="driveAppBox" class="hidden">
+        <!-- شريط متابعة القراءة -->
+        <div id="continueReadingBox" class="continue-card hidden"></div>
+
+        <!-- رفع كتاب جديد -->
         <div class="panel" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;">
           <div>
-            <strong style="font-size:1.05rem;">إضافة كتاب PDF جديد</strong>
-            <div style="font-size:0.85rem; color:var(--muted);">يُحفظ تلقائياً داخل مجلد "Maktabati"</div>
+            <strong style="font-size:1.02rem;">إضافة كتاب PDF جديد</strong>
+            <div style="font-size:0.84rem; color:var(--muted);">يُرفع مباشرة إلى مجلد "Maktabati" في Google Drive</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <input type="file" id="fileInput" accept=".pdf" style="color:var(--text); max-width:220px;" />
+            <input type="file" id="fileInput" accept=".pdf" style="color:var(--text); max-width:210px;" />
             <button id="uploadBtn">رفع الكتاب</button>
             <button id="refreshBtn" class="secondary">تحديث</button>
           </div>
+        </div>
+
+        <!-- التصفية بحالة القراءة -->
+        <div class="filter-chips" id="statusFilters">
+          <button class="chip active" data-filter="all">الكل</button>
+          <button class="chip" data-filter="reading">أقرؤه الآن</button>
+          <button class="chip" data-filter="new">جديد</button>
+          <button class="chip" data-filter="done">مكتمل</button>
         </div>
 
         <div class="section-header">
@@ -318,25 +393,39 @@
             <h2>كتبي السحابية</h2>
             <span id="booksCount" class="badge">0</span>
           </div>
-          <span id="statusText" style="font-size:0.85rem; color:var(--muted);"></span>
+          <span id="statusText" style="font-size:0.84rem; color:var(--muted);"></span>
         </div>
         <div id="bookList" class="grid"></div>
       </div>
     </section>
 
-    <!-- واجهة القراءة -->
+    <!-- واجهة القراءة الموحدة -->
     <section id="readerView" class="hidden">
       <div class="reader-container">
         <div class="reader-bar">
           <button id="backBtn" class="secondary">→ العودة للمكتبة</button>
-          <strong id="readingTitle" style="font-size:1.05rem;"></strong>
-          <div id="fontControls" style="display:flex; gap:6px;">
-            <button id="fontMinus" class="secondary" style="padding:6px 12px;">A-</button>
-            <button id="fontPlus" class="secondary" style="padding:6px 12px;">A+</button>
+          <strong id="readingTitle" style="font-size:1rem;"></strong>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button id="zoomOutBtn" class="secondary" style="padding:6px 12px;">-</button>
+            <button id="zoomInBtn" class="secondary" style="padding:6px 12px;">+</button>
           </div>
         </div>
-        <iframe id="pdfViewer" class="pdf-frame hidden"></iframe>
+
+        <!-- قارئ المقالات -->
         <div id="articleViewer" class="reader-body hidden"></div>
+
+        <!-- قارئ PDF.js المدمج -->
+        <div id="pdfContainer" class="hidden">
+          <div class="pdf-stage">
+            <p id="pdfLoading" style="color:var(--muted); font-weight:600;">جاري تحميل صفحات الكتاب...</p>
+            <canvas id="pdfCanvas" class="hidden"></canvas>
+          </div>
+          <div class="pdf-nav">
+            <button id="prevPageBtn" class="secondary">السابقة</button>
+            <span id="pageIndicator" class="page-indicator">صفحة 1 من 1</span>
+            <button id="nextPageBtn">التالية</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -355,6 +444,10 @@
   </div>
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     // ====== الإضاءة ======
     const themeBtns = document.querySelectorAll(".theme-btn");
     function applyTheme(theme) {
@@ -387,16 +480,29 @@
     document.getElementById("closeModalBtn").onclick = () => noteModal.classList.add("hidden");
     noteModal.onclick = (e) => { if (e.target === noteModal) noteModal.classList.add("hidden"); };
 
-    // ====== التحكم بحجم الخط في القارئ ======
+    // ====== التكبير والتصغير الموحد (مقالات + PDF) ======
+    let currentReaderMode = "article";
     let readerFontSize = 1.35;
+    let pdfScale = 1.35;
     const articleViewer = document.getElementById("articleViewer");
-    document.getElementById("fontPlus").onclick = () => {
-      readerFontSize = Math.min(2.2, readerFontSize + 0.15);
-      articleViewer.style.fontSize = readerFontSize + "rem";
+
+    document.getElementById("zoomInBtn").onclick = () => {
+      if (currentReaderMode === "article") {
+        readerFontSize = Math.min(2.2, readerFontSize + 0.15);
+        articleViewer.style.fontSize = readerFontSize + "rem";
+      } else if (pdfDoc) {
+        pdfScale = Math.min(2.8, pdfScale + 0.25);
+        renderPdfPage(pdfPageNum);
+      }
     };
-    document.getElementById("fontMinus").onclick = () => {
-      readerFontSize = Math.max(1.0, readerFontSize - 0.15);
-      articleViewer.style.fontSize = readerFontSize + "rem";
+    document.getElementById("zoomOutBtn").onclick = () => {
+      if (currentReaderMode === "article") {
+        readerFontSize = Math.max(1.0, readerFontSize - 0.15);
+        articleViewer.style.fontSize = readerFontSize + "rem";
+      } else if (pdfDoc) {
+        pdfScale = Math.max(0.7, pdfScale - 0.25);
+        renderPdfPage(pdfPageNum);
+      }
     };
 
     // ====== المقالات والملاحظات ======
@@ -404,7 +510,7 @@
       {
         id: "sample-1",
         title: "مثال تجريبي: كيف تبدأ قراءة هادئة؟",
-        body: "مرحباً بك في تصميم مكتبتي الجديد.\n\nهذا المقال التجريبي موجود لتجربة القراءة المريحة بخط النسخ الواضح، مع إمكانية التبديل بين أوضاع الإضاءة بالأعلى (النهاري، وضع الشمس الدافئ، والوضع الليلي) وتكبير أو تصغير حجم الخط أثناء القراءة.\n\nيمكنك إضافة مقالاتك وملاحظاتك من زر (+ مقال جديد)، أو حذف هذا المثال في أي وقت."
+        body: "مرحباً بك في تصميم مكتبتي الجديد.\n\nالآن قارئ الـ PDF نفسه مدمج بالكامل داخل التطبيق، أي أنه يتلون تلقائياً حسب وضع الإضاءة (النهاري، وضع الشمس الدافئ، والوضع الليلي) ويحفظ لك رقم الصفحة التي توقفت عندها مع غلاف تلقائي من الصفحة الأولى لكل كتاب.\n\nيمكنك حذف هذا المثال في أي وقت."
       }
     ];
     let notes = JSON.parse(localStorage.getItem("maktabati_notes"));
@@ -468,24 +574,50 @@
     window.openArticle = (id) => {
       const note = notes.find(n => n.id === id);
       if (!note) return;
+      currentReaderMode = "article";
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
       readerView.classList.remove("hidden");
       document.getElementById("readingTitle").textContent = note.title;
-      document.getElementById("pdfViewer").classList.add("hidden");
-      document.getElementById("fontControls").classList.remove("hidden");
+      document.getElementById("pdfContainer").classList.add("hidden");
       articleViewer.classList.remove("hidden");
       articleViewer.textContent = note.body;
     };
+
+    renderNotes();
+
+    // ====== تتبع التقدم والأغلفة محلياً ======
+    let bookProgress = JSON.parse(localStorage.getItem("maktabati_progress") || "{}");
+    let bookCovers = JSON.parse(localStorage.getItem("maktabati_covers") || "{}");
+    let activeStatusFilter = "all";
+
+    function getBookStatus(fileId) {
+      const p = bookProgress[fileId];
+      if (!p || !p.total || p.page <= 1) return "new";
+      if (p.page >= p.total) return "done";
+      return "reading";
+    }
+
+    function saveProgress(fileId, name, page, total) {
+      bookProgress[fileId] = { name, page, total, updatedAt: Date.now() };
+      localStorage.setItem("maktabati_progress", JSON.stringify(bookProgress));
+      localStorage.setItem("maktabati_last_book", fileId);
+    }
+
+    document.querySelectorAll("#statusFilters .chip").forEach(chip => {
+      chip.onclick = () => {
+        activeStatusFilter = chip.dataset.filter;
+        document.querySelectorAll("#statusFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
+        renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+      };
+    });
 
     document.getElementById("searchInput").oninput = (e) => {
       const q = e.target.value.trim().toLowerCase();
       renderNotes(q);
       renderBooks(q);
     };
-
-    renderNotes();
 
     // ====== Google Drive API ======
     const CLIENT_ID = "913810482452-k36qoj17luhq3dm43ndq1fdi3nq79cdv.apps.googleusercontent.com";
@@ -572,31 +704,81 @@
       const data = await res.json();
       driveBooks = data.files || [];
       statusText.textContent = "متزامن مع Google Drive";
+      renderContinueReading();
       renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+    }
+
+    function renderContinueReading() {
+      const box = document.getElementById("continueReadingBox");
+      const lastId = localStorage.getItem("maktabati_last_book");
+      const file = driveBooks.find(f => f.id === lastId);
+      const p = lastId ? bookProgress[lastId] : null;
+      if (!file || !p || !p.total) {
+        box.classList.add("hidden");
+        return;
+      }
+      const pct = Math.round((p.page / p.total) * 100);
+      const coverUrl = bookCovers[file.id];
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="continue-info">
+          <div class="continue-thumb">
+            ${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `📄`}
+          </div>
+          <div style="flex:1;">
+            <span class="badge" style="margin-bottom:6px; display:inline-block;">متابعة القراءة</span>
+            <div class="card-title" style="margin-bottom:4px;">${escapeHtml(file.name.replace(/\.pdf$/i, ""))}</div>
+            <div class="progress-bar"><div class="progress-fill ${pct >= 100 ? "done" : ""}" style="width:${pct}%"></div></div>
+            <div class="progress-label">صفحة ${p.page} من ${p.total} (${pct}%)</div>
+          </div>
+        </div>
+        <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">أكمل من صفحة ${p.page}</button>
+      `;
     }
 
     function renderBooks(filter = "") {
       const list = document.getElementById("bookList");
-      const filtered = driveBooks.filter(f => f.name.toLowerCase().includes(filter));
+      const filtered = driveBooks.filter(f => {
+        const matchText = f.name.toLowerCase().includes(filter);
+        const status = getBookStatus(f.id);
+        const matchStatus = activeStatusFilter === "all" || status === activeStatusFilter;
+        return matchText && matchStatus;
+      });
       document.getElementById("booksCount").textContent = filtered.length;
       list.innerHTML = "";
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد كتب PDF حالياً. ارفع أول كتاب من الأعلى.</div>`;
+        list.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد كتب مطابقة في هذا القسم.</div>`;
         return;
       }
       filtered.forEach(file => {
+        const p = bookProgress[file.id];
+        const status = getBookStatus(file.id);
+        const pct = p && p.total ? Math.round((p.page / p.total) * 100) : 0;
+        const statusLabel = status === "done" ? "مكتمل" : status === "reading" ? "أقرؤه الآن" : "جديد";
+        const coverUrl = bookCovers[file.id];
+
         const div = document.createElement("div");
         div.className = "book-card";
         div.innerHTML = `
           <div class="card-top">
-            <div class="cover c2">PDF</div>
-            <div>
+            <div class="cover ${coverUrl ? "" : "c2"}">
+              ${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `PDF`}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <span class="badge ${status === "done" ? "done" : ""}" style="margin-bottom:6px; display:inline-block;">${statusLabel}</span>
               <div class="card-title">${escapeHtml(file.name.replace(/\.pdf$/i, ""))}</div>
-              <div class="card-excerpt">ملف PDF متزامن في مجلد Maktabati</div>
+              ${p && p.total ? `
+                <div class="progress-wrap">
+                  <div class="progress-bar"><div class="progress-fill ${status === "done" ? "done" : ""}" style="width:${pct}%"></div></div>
+                  <div class="progress-label">صفحة ${p.page} من ${p.total} (${pct}%)</div>
+                </div>
+              ` : `<div class="progress-label">لم تبدأ القراءة بعد</div>`}
             </div>
           </div>
           <div class="card-actions">
-            <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">قراءة الكتاب</button>
+            <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">
+              ${status === "reading" ? `متابعة (ص ${p.page})` : status === "done" ? "إعادة القراءة" : "قراءة الكتاب"}
+            </button>
           </div>
         `;
         list.appendChild(div);
@@ -626,28 +808,96 @@
       }
     };
 
+    // ====== قارئ PDF.js المدمج ======
+    let pdfDoc = null;
+    let pdfPageNum = 1;
+    let activeBookId = null;
+    let activeBookName = "";
+    const pdfCanvas = document.getElementById("pdfCanvas");
+    const pdfCtx = pdfCanvas.getContext("2d");
+    const pdfLoading = document.getElementById("pdfLoading");
+
+    async function renderPdfPage(num) {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(num);
+      const viewport = page.getViewport({ scale: pdfScale });
+      pdfCanvas.width = viewport.width;
+      pdfCanvas.height = viewport.height;
+      await page.render({ canvasContext: pdfCtx, viewport }).promise;
+
+      pdfLoading.classList.add("hidden");
+      pdfCanvas.classList.remove("hidden");
+      document.getElementById("pageIndicator").textContent = `صفحة ${num} من ${pdfDoc.numPages}`;
+      document.getElementById("prevPageBtn").disabled = num <= 1;
+      document.getElementById("nextPageBtn").disabled = num >= pdfDoc.numPages;
+
+      if (activeBookId) {
+        saveProgress(activeBookId, activeBookName, num, pdfDoc.numPages);
+      }
+
+      // حفظ صورة الصفحة الأولى كغلاف تلقائي إذا لم تكن موجودة
+      if (num === 1 && activeBookId && !bookCovers[activeBookId]) {
+        try {
+          const thumbCanvas = document.createElement("canvas");
+          const tv = page.getViewport({ scale: 0.35 });
+          thumbCanvas.width = tv.width;
+          thumbCanvas.height = tv.height;
+          await page.render({ canvasContext: thumbCanvas.getContext("2d"), viewport: tv }).promise;
+          bookCovers[activeBookId] = thumbCanvas.toDataURL("image/jpeg", 0.65);
+          localStorage.setItem("maktabati_covers", JSON.stringify(bookCovers));
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById("prevPageBtn").onclick = () => {
+      if (pdfPageNum <= 1) return;
+      pdfPageNum--;
+      renderPdfPage(pdfPageNum);
+    };
+    document.getElementById("nextPageBtn").onclick = () => {
+      if (!pdfDoc || pdfPageNum >= pdfDoc.numPages) return;
+      pdfPageNum++;
+      renderPdfPage(pdfPageNum);
+    };
+
     window.openBook = async (fileId, name) => {
+      currentReaderMode = "pdf";
+      activeBookId = fileId;
+      activeBookName = name;
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
       readerView.classList.remove("hidden");
-      document.getElementById("readingTitle").textContent = name;
       articleViewer.classList.add("hidden");
-      document.getElementById("fontControls").classList.add("hidden");
-      const viewer = document.getElementById("pdfViewer");
-      viewer.classList.remove("hidden");
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
-      });
-      const blob = await res.blob();
-      viewer.src = URL.createObjectURL(blob);
+      document.getElementById("pdfContainer").classList.remove("hidden");
+      document.getElementById("readingTitle").textContent = name.replace(/\.pdf$/i, "");
+      pdfCanvas.classList.add("hidden");
+      pdfLoading.classList.remove("hidden");
+      pdfLoading.textContent = "جاري تحميل صفحات الكتاب من Google Drive...";
+
+      try {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        if (!res.ok) throw new Error("فشل تحميل الملف");
+        const arrayBuffer = await res.arrayBuffer();
+        pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const saved = bookProgress[fileId];
+        pdfPageNum = saved && saved.page >= 1 && saved.page <= pdfDoc.numPages ? saved.page : 1;
+        await renderPdfPage(pdfPageNum);
+      } catch (err) {
+        pdfLoading.textContent = "حدث خطأ أثناء فتح الكتاب. تأكد من اتصالك بالإنترنت أو إعادة ربط Drive.";
+      }
     };
 
     document.getElementById("backBtn").onclick = () => {
       readerView.classList.add("hidden");
       mainToolbar.classList.remove("hidden");
-      document.getElementById("pdfViewer").src = "";
       document.getElementById(activeTab).classList.remove("hidden");
+      if (activeTab === "driveTab") {
+        renderContinueReading();
+        renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+      }
     };
   </script>
 </body>

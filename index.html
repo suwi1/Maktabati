@@ -146,8 +146,10 @@
       font-size: 0.92rem; outline: none; box-shadow: var(--shadow);
     }
     .search-box::before {
-      content: "🔍"; position: absolute; right: 12px; top: 50%;
-      transform: translateY(-50%); font-size: 0.85rem; opacity: 0.6;
+      content: ""; position: absolute; right: 13px; top: 50%; width: 16px; height: 16px;
+      transform: translateY(-50%); background: currentColor; opacity: .5;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 
     .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
@@ -342,22 +344,6 @@
     .modal textarea { min-height: 130px; resize: vertical; line-height: 1.7; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
-    /* الجوال: شريط القارئ صفّان فقط حتى تكبر مساحة الصفحة */
-    @media (max-width: 640px) {
-      .reader-bar { padding: 6px 8px; gap: 6px; }
-      .reader-bar button { padding: 6px 5px; font-size: 0.78rem; }
-      .reader-bar > div:first-child { width: 100%; }
-      .reader-bar > .reader-tools { width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
-      .reader-bar > .reader-tools > * { flex-shrink: 0; }
-      #pdfTools { flex-wrap: nowrap; gap: 3px; }
-      .draw-options { gap: 8px; }
-      #pageNoteBtn { font-size: 0; }
-      #pageNoteBtn::before { content: "📝"; font-size: 0.82rem; }
-      .reader-bar [data-sync] { margin-inline-start: auto; }
-      #readingTitle { max-width: 140px !important; }
-      .pdf-nav { padding: 6px 10px; }
-    }
-
     /* المكتبة */
     #bookList { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
     .shelf-card {
@@ -399,17 +385,6 @@
 
     @media (max-width: 640px) {
       #bookList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      #fitBtn { font-size: 0 !important; }
-      #fitBtn::before { content: "↔"; font-size: 0.8rem; }
-    }
-
-    /* الجوال بالعرض: أشرطة أنحف */
-    @media (max-height: 500px) {
-      .reader-bar { padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
-      .reader-bar > div, .reader-bar .reader-tools { flex-wrap: nowrap; flex-shrink: 0; }
-      .reader-bar button, .pdf-nav button { padding: 4px 8px; font-size: 0.78rem; }
-      .pdf-nav { padding: 3px 10px; }
-      #readingTitle { max-width: 90px !important; }
     }
 
     .draw-options {
@@ -423,23 +398,90 @@
     .pdf-stage.can-drag { cursor: grab; }
     .pdf-stage.dragging { cursor: grabbing; user-select: none; }
 
+    /* ====== الأشكال الثلاثة ====== */
+    body.theme-light { --bg:#f4f3ef; --surface:#fbfaf7; --surface-glass:rgba(251,250,247,.92); --text:#222; --muted:#77736b; --border:#e5e2da; --primary:#33312e; --primary-hover:#111; --primary-soft:rgba(51,49,46,.08); }
+    body.theme-sepia { --bg:#f1e7d3; --surface:#f8f0df; --text:#3f3326; --muted:#8a7a64; --border:rgba(63,51,38,.14); --primary:#6b4f33; --primary-hover:#3f3326; --primary-soft:rgba(107,79,51,.12); }
+    body.theme-dark { --bg:#111214; --surface:#1b1c1f; --surface-glass:rgba(27,28,31,.92); --text:#cfcac0; --muted:#77736b; --border:rgba(255,255,255,.08); --primary:#d8c9a3; --primary-hover:#eadfc0; --primary-soft:rgba(216,201,163,.12); }
+    body.theme-dark button:not(.secondary):not(.ghost):not(.icon):not(.turn):not(.theme-btn):not(.tab-btn):not(.danger-soft):not(.chip):not(.size), body.theme-dark .tab-btn.active, body.theme-dark .chip.active { color:#1b1c1f; }
+    .brand-icon { background: var(--primary-soft); color: var(--primary); box-shadow: none; }
+    .shelf-cover { background: linear-gradient(150deg,#6d6459,#3f3a34); }
+    .reader-bar [data-ok="1"] { display: none; }
+    .ic { width: 20px; height: 20px; flex-shrink: 0; }
+    button.icon, button.turn { background: transparent; color: var(--text); padding: 9px; }
+    button.icon:hover, button.turn:hover { background: var(--primary-soft); }
+    button.icon.tool-active { background: var(--primary-soft); color: var(--primary); }
+    #bookmarkBtn.tool-active svg { fill: currentColor; }
+    #cropBtn.tool-active { background: var(--primary); color: var(--surface); }
+
+    body.is-reading { background: var(--surface); }
+    .reader-container { position: relative; }
+    .reader-bar { flex-wrap: nowrap; border: none; padding: 6px 10px; gap: 4px; }
+    #readingTitle { flex: 1; min-width: 0; text-align: center; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.is-reading .pdf-stage { background: var(--surface); }
+    body.theme-dark.is-reading .pdf-stage { background: var(--bg); }
+    .page-wrapper { box-shadow: 0 4px 18px -8px rgba(0,0,0,.3); }
+    .pdf-nav { justify-content: space-between; align-items: center; border: none; padding: 6px 18px; }
+    .page-indicator { font-weight: 500; font-size: .8rem; color: var(--muted); direction: rtl; }
+    .draw-dock { border-top: 1px solid var(--border); background: var(--surface); padding: 6px 12px; }
+    .draw-row { display: flex; justify-content: space-around; align-items: center; }
+    .draw-options { border: none; background: transparent; padding: 4px; min-height: 40px; }
+    body.drawing .pdf-nav { display: none; }
+    button.turn { position: absolute; top: 45%; z-index: 20; opacity: .35; display: none; }
+    button.turn:hover { opacity: 1; }
+    #prevPageBtn { right: 8px; } #nextPageBtn { left: 8px; }
+    @media (hover: hover) { button.turn { display: inline-flex; } }
+
+    /* ورق: شريط صغير عائم */
+    body.theme-sepia .pdf-stage { padding-bottom: 8px; }
+    body.theme-sepia .pdf-nav, body.theme-sepia .draw-dock {
+      align-self: center; border-radius: 28px; background: #3f3326; color: #f6eedf; margin: 4px 8px 10px; border: none;
+    }
+    body.theme-sepia .pdf-nav { gap: 10px; padding: 4px 14px; }
+    body.theme-sepia .pdf-nav .icon, body.theme-sepia .draw-dock .icon { color: #f6eedf; }
+    body.theme-sepia .draw-dock .icon.tool-active { background: #f6eedf2a; }
+    body.theme-sepia .page-indicator { color: #d9ccb4; min-width: 64px; }
+    body.theme-sepia .draw-row { gap: 10px; }
+
+    /* ليلي: الصفحة وحدها، والأدوات فوقها */
+    body.theme-dark.is-reading .reader-bar, body.theme-dark.is-reading .pdf-nav {
+      position: absolute; left: 0; right: 0; z-index: 30; background: var(--surface-glass);
+    }
+    body.theme-dark.is-reading .reader-bar { top: 0; }
+    body.theme-dark.is-reading .pdf-nav { bottom: 0; }
+    body.theme-dark.is-reading .draw-dock {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%); z-index: 30;
+      border: none; border-radius: 28px; padding: 8px 5px; display: flex; flex-direction: column; align-items: center;
+    }
+    body.theme-dark.is-reading .draw-dock.hidden { display: none; }
+    body.theme-dark.is-reading .draw-row, body.theme-dark.is-reading .draw-options { flex-direction: column; gap: 8px; }
+    body.theme-dark.is-reading #nextPageBtn { left: 66px; }
+
+    .sheet { align-items: flex-end; padding: 0; background: rgba(0,0,0,.35); backdrop-filter: none; }
+    .sheet .modal { border-radius: 22px 22px 0 0; max-width: 480px; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+    .style-row, .more-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .style-row button, .more-row button { flex: 1; font-size: .78rem; }
+    .style-row button { flex-direction: column; background: var(--bg); color: var(--text); border: 2px solid transparent; }
+    .style-row button.active { border-color: var(--primary); }
+
+    @media (max-height: 500px) { .reader-bar, .pdf-nav { padding-top: 0; padding-bottom: 0; } button.icon { padding: 6px 9px; } .draw-options { display: none; } }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body class="theme-dark">
   <header>
     <div class="brand">
-      <div class="brand-icon">📖</div>
+      <div class="brand-icon"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg></div>
       <div>
         <h1>مكتبتي</h1>
         <span>مساحتك الهادئة للقراءة والملاحظات</span>
       </div>
     </div>
     <div class="controls">
-      <div class="theme-group" title="تغيير إضاءة القراءة">
-        <button class="theme-btn" data-theme="light" title="وضع نهاري">💡</button>
-        <button class="theme-btn" data-theme="sepia" title="وضع الشمس الدافئ">☀️</button>
-        <button class="theme-btn active" data-theme="dark" title="وضع ليلي">🌙</button>
+      <div class="theme-group" title="شكل القراءة">
+        <button class="theme-btn" data-theme="light" title="هادئ"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+        <button class="theme-btn" data-theme="sepia" title="ورق"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg></button>
+        <button class="theme-btn" data-theme="dark" title="ليلي"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg></button>
       </div>
       <button class="secondary sync-chip hidden" data-sync></button>
       <button id="authBtn" class="ghost">ربط Drive</button>
@@ -473,7 +515,7 @@
     <!-- قسم كتب PDF -->
     <section id="driveTab" class="hidden">
       <div id="driveLoginBox" class="empty-state">
-        <div style="font-size:2.4rem; margin-bottom:10px;">☁️</div>
+        <div style="margin-bottom:10px;"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" /> </svg></div>
         <h3 style="margin:0 0 8px; color:var(--text);">مزامنة كتب PDF مع Google Drive</h3>
         <p style="margin:0 0 18px;">اربط حسابك لتظهر جميع كتبك هنا بدقة عالية مع التظليل والملاحظات وحفظ آخر صفحة.</p>
         <button id="driveLoginBtn">تسجيل الدخول بـ Google</button>
@@ -504,7 +546,7 @@
           <div style="display:flex; gap:8px; align-items:center;">
             <input type="file" id="fileInput" accept=".pdf" class="hidden" />
             <button id="uploadBtn">+ إضافة كتاب</button>
-            <button id="refreshBtn" class="secondary" title="تحديث">🔄</button>
+            <button id="refreshBtn" class="secondary" title="تحديث"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /> </svg></button>
           </div>
           <span id="statusText" style="font-size:0.84rem; color:var(--muted); width:100%;"></span>
         </div>
@@ -516,36 +558,16 @@
     <section id="readerView" class="hidden">
       <div class="reader-container">
         <div class="reader-bar">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button id="backBtn" class="secondary">→ المكتبة</button>
-            <strong id="readingTitle" style="font-size:0.95rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></strong>
-            <button class="secondary sync-chip hidden" data-sync></button>
-            <button id="bookmarkBtn" class="secondary hidden" title="علامة مرجعية">☆</button>
-            <button id="panelBtn" class="secondary hidden" title="الفهرس والعلامات والبحث">☰</button>
-          </div>
-
-          <div class="reader-tools">
-            <!-- أدوات PDF -->
-            <div id="pdfTools" class="reader-tools hidden">
-              <button class="secondary tool-active" id="toolSelect" title="تصفح وسحب">👆</button>
-              <button class="secondary" id="toolHighlight" title="قلم تظليل أصفر">🖍️</button>
-              <button class="secondary" id="toolPen" title="قلم رسم أو أسهم">✏️</button>
-              <button class="secondary" id="toolEraser" title="ممحاة">🧽</button>
-              <button class="secondary" id="toolClear" title="مسح رسم الصفحة">🗑️</button>
-              <button class="ghost" id="pageNoteBtn" title="إضافة ملاحظة لهذه الصفحة">📝 ملاحظة</button>
-            </div>
-            <button id="cropBtn" class="secondary hidden" title="قص الهوامش البيضاء">✂️</button>
-            <button id="fitBtn" class="secondary" title="ملاءمة الصفحة أو العرض">↔ العرض</button>
-            <button id="zoomOutBtn" class="secondary" title="تصغير">-</button>
-            <button id="zoomInBtn" class="secondary" title="تكبير">+</button>
-            <button id="fullScreenBtn" class="secondary" title="ملء الشاشة">⛶</button>
-          </div>
+          <button id="backBtn" class="icon" title="المكتبة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button>
+          <strong id="readingTitle"></strong>
+          <button class="secondary sync-chip hidden" data-sync></button>
+          <button id="bookmarkBtn" class="icon hidden" title="علامة مرجعية"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /> </svg></button>
+          <button id="moreBtn" class="icon" title="العرض والخيارات"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /> </svg></button>
         </div>
 
         <div id="articleViewer" class="reader-body hidden"></div>
 
         <div id="pdfContainer" class="hidden">
-          <div id="drawOptions" class="draw-options hidden"></div>
           <div class="pdf-stage can-drag" id="pdfStage">
             <p id="pdfLoading" style="color:var(--muted); font-weight:600;">جاري تحميل الكتاب...</p>
             <div class="page-wrapper hidden" id="pageWrapper">
@@ -554,10 +576,24 @@
             </div>
           </div>
           <div class="pdf-nav">
-            <button id="prevPageBtn" class="secondary">السابقة</button>
+            <button id="panelBtn" class="icon" title="الفهرس والعلامات والبحث"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /> </svg></button>
+            <button id="findBtn" class="icon" title="بحث"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg></button>
             <span id="pageIndicator" class="page-indicator">1 / 1</span>
-            <button id="nextPageBtn">التالية</button>
+            <button id="drawBtn" class="icon" title="تظليل ورسم"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> </svg></button>
+            <button id="noteBtn2" class="icon" title="ملاحظة على الصفحة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg></button>
           </div>
+          <div id="pdfTools" class="draw-dock hidden">
+            <div id="drawOptions" class="draw-options"></div>
+            <div class="draw-row">
+              <button class="icon" id="toolHighlight" title="تظليل"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 11-6 6v3h9l3-3" /> <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /> </svg></button>
+              <button class="icon" id="toolPen" title="قلم"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> </svg></button>
+              <button class="icon" id="toolEraser" title="ممحاة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" /> </svg></button>
+              <button class="icon" id="toolClear" title="مسح رسم الصفحة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /> </svg></button>
+              <button class="icon" id="toolSelect" title="تم"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg></button>
+            </div>
+          </div>
+          <button id="prevPageBtn" class="turn" title="السابقة"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></button>
+          <button id="nextPageBtn" class="turn" title="التالية"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 18-6-6 6-6" /> </svg></button>
         </div>
       </div>
     </section>
@@ -596,6 +632,26 @@
     </div>
   </div>
 
+  <div id="moreModal" class="modal-backdrop sheet hidden">
+    <div class="modal">
+      <div class="style-row">
+        <button data-style="light"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg><span>هادئ</span></button>
+        <button data-style="sepia"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg><span>ورق</span></button>
+        <button data-style="dark"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg><span>ليلي</span></button>
+      </div>
+      <div class="more-row">
+        <button id="zoomOutBtn" class="secondary" title="تصغير"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="8" x2="14" y1="11" y2="11" /> </svg></button>
+        <button id="zoomInBtn" class="secondary" title="تكبير"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /> </svg></button>
+        <button id="fullScreenBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /> </svg><span>ملء الشاشة</span></button>
+      </div>
+      <div class="more-row">
+        <button id="fitBtn" class="secondary"></button>
+        <button id="cropBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 2v14a2 2 0 0 0 2 2h14" /> <path d="M18 22V8a2 2 0 0 0-2-2H2" /> </svg><span>قص الهوامش</span></button>
+        <button id="pageNoteBtn" class="secondary"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg><span>ملاحظة</span></button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -606,13 +662,14 @@
     // ====== الإضاءة ======
     const themeBtns = document.querySelectorAll(".theme-btn");
     function applyTheme(theme) {
-      document.body.classList.remove("theme-dark", "theme-sepia");
-      if (theme !== "light") document.body.classList.add(`theme-${theme}`);
+      document.body.classList.remove("theme-light", "theme-dark", "theme-sepia");
+      document.body.classList.add(`theme-${theme}`);
       themeBtns.forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
       localStorage.setItem("maktabati_theme", theme);
+      document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("active", b.dataset.style === theme));
     }
     themeBtns.forEach(btn => btn.onclick = () => applyTheme(btn.dataset.theme));
-    applyTheme(localStorage.getItem("maktabati_theme") || "dark");
+    applyTheme(localStorage.getItem("maktabati_theme") || "light");
 
     // ====== التبويبات ======
     const tabBtns = document.querySelectorAll(".tab-btn");
@@ -744,7 +801,7 @@
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
-      document.getElementById("pdfTools").classList.add("hidden");
+      setTool("select");
       document.getElementById("pdfContainer").classList.add("hidden");
       readerView.classList.remove("hidden");
       document.getElementById("readingTitle").textContent = note.title;
@@ -763,7 +820,7 @@
 
     let fitMode = localStorage.getItem("maktabati_fit") || "page"; // page | width
     const fitBtn = document.getElementById("fitBtn");
-    function updateFitBtn() { fitBtn.textContent = fitMode === "page" ? "↔ العرض" : "📄 الصفحة"; }
+    function updateFitBtn() { fitBtn.innerHTML = fitMode === "page" ? '<svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="m18 8 4 4-4 4" /> <path d="M2 12h20" /> <path d="m6 8-4 4 4 4" /> </svg><span>ملء العرض</span>' : '<svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> </svg><span>صفحة كاملة</span>'; }
     updateFitBtn();
     fitBtn.onclick = () => {
       fitMode = fitMode === "page" ? "width" : "page";
@@ -813,9 +870,8 @@
       scheduleRerender();
     }));
     function toggleBars() {
-      if (!immersive) return;
       document.body.classList.toggle("bars-hidden");
-      scheduleRerender();
+      if (!document.body.classList.contains("theme-dark")) scheduleRerender(); // في الليلي الأشرطة فوق الصفحة
     }
     function enterReading() {
       document.body.classList.add("is-reading");
@@ -912,7 +968,7 @@
         await loadBooks();
       } catch (err) {
         console.warn(err);
-        setSyncStatus(needsLogin ? "⚠️ اضغط لإعادة الربط" : "📴 بدون اتصال");
+        setSyncStatus(needsLogin ? "اضغط لإعادة الربط" : "بدون اتصال");
         statusText.textContent = "تعرض آخر قائمة محفوظة";
       }
     }
@@ -1044,6 +1100,7 @@
     function setSyncStatus(text) {
       document.querySelectorAll("[data-sync]").forEach(b => {
         b.textContent = text;
+        b.dataset.ok = text === "متزامن" || text === "جاري المزامنة" ? "1" : "";
         b.classList.toggle("hidden", !text);
       });
     }
@@ -1195,7 +1252,7 @@
       clearTimeout(syncTimer);
       if (!accessToken || !folderId) return Promise.resolve();
       if (syncing) { syncAgain = true; return syncing; }
-      setSyncStatus("⏳ مزامنة");
+      setSyncStatus("جاري المزامنة");
       syncing = (async () => {
         try {
           do {
@@ -1204,10 +1261,10 @@
             await syncData(files);
             await syncDrawings(files);
           } while (syncAgain);
-          setSyncStatus("✅ متزامن");
+          setSyncStatus("متزامن");
         } catch (err) {
           console.warn(err);
-          setSyncStatus(needsLogin ? "⚠️ اضغط لإعادة الربط" : "⚠️ لم تتم المزامنة");
+          setSyncStatus(needsLogin ? "اضغط لإعادة الربط" : "لم تتم المزامنة");
         } finally {
           syncing = null;
         }
@@ -1238,7 +1295,7 @@
       const today = (days[dayKey()] || []).length;
       let streak = 0;
       for (let i = today >= goal.pages ? 0 : 1; i < 90 && (days[dayKey(i)] || []).length >= goal.pages; i++) streak++;
-      document.getElementById("goalText").textContent = `🎯 اليوم: ${today} من ${goal.pages} صفحة${streak ? ` · 🔥 ${streak} يوم متتالي` : ""}`;
+      document.getElementById("goalText").textContent = `اليوم: ${today} من ${goal.pages} صفحة${streak ? ` · ${streak} يوم متتالي` : ""}`;
       document.getElementById("goalFill").style.width = Math.min(100, (today / goal.pages) * 100) + "%";
     }
     document.getElementById("goalBtn").onclick = () => {
@@ -1343,7 +1400,7 @@
         div.innerHTML = `
           <div class="shelf-cover">
             ${coverUrl ? `<img src="${coverUrl}" alt="" />` : title}
-            <span class="tag">${statusLabel}${savedBooks.has(file.id) ? " · 📥" : ""}</span>
+            <span class="tag">${statusLabel}${savedBooks.has(file.id) ? " · محفوظ" : ""}</span>
           </div>
           <div class="shelf-info">
             <div class="shelf-title">${title}</div>
@@ -1351,8 +1408,8 @@
             <div class="progress-label">${p && p.total ? `صفحة ${p.page} من ${p.total}` : "لم تبدأ بعد"}</div>
             <div class="shelf-actions">
               <button data-act="open">${status === "reading" ? "متابعة" : "قراءة"}</button>
-              <button class="secondary" data-act="rename" title="تغيير الاسم">✏️</button>
-              <button class="danger-soft" data-act="delete" title="حذف">🗑️</button>
+              <button class="secondary" data-act="rename" title="تغيير الاسم"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /> </svg></button>
+              <button class="secondary" data-act="delete" title="حذف"><svg xmlns="http://www.w3.org/2000/svg" class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /> </svg></button>
             </div>
           </div>
         `;
@@ -1433,7 +1490,6 @@
 
     function renderDrawOptions() {
       const box = document.getElementById("drawOptions");
-      box.classList.toggle("hidden", drawTool === "select");
       box.replaceChildren();
       if (drawTool === "select") return;
       const add = (selected, label, onPick) => {
@@ -1459,9 +1515,13 @@
       }
       drawCanvas.classList.toggle("drawing-mode", tool !== "select");
       document.getElementById("pdfStage").classList.toggle("can-drag", tool === "select");
-      const shown = !document.getElementById("drawOptions").classList.contains("hidden");
+      const drawing = tool !== "select";
+      const was = document.body.classList.contains("drawing");
       renderDrawOptions();
-      if (shown !== (tool !== "select")) scheduleRerender();
+      document.body.classList.toggle("drawing", drawing);
+      document.getElementById("pdfTools").classList.toggle("hidden", !drawing);
+      if (drawing) document.body.classList.remove("bars-hidden");
+      if (was !== drawing) scheduleRerender();
     }
     document.getElementById("toolEraser").onclick = () => setTool("eraser");
     document.getElementById("toolSelect").onclick = () => setTool("select");
@@ -1471,7 +1531,7 @@
       if (!activeBookId) return;
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       paintToken++;
-      putDrawing(`${activeBookId}|${pdfPageNum}`, { data: null, updatedAt: Date.now() });
+      putDrawing(`${activeBookId}|${pdfPageNum}`, { data: null, strokes: [], updatedAt: Date.now() });
       scheduleSync();
     };
 
@@ -1498,21 +1558,24 @@
     // كل خط يُرسم كاملاً من جديد فوق الصورة التي قبله، فلا تتراكم الشفافية
     let stroke = null;
     const beforeStroke = document.createElement("canvas");
-    function paintStroke() {
-      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      drawCtx.drawImage(beforeStroke, 0, 0);
+    function drawStroke(st, points, width) {
       drawCtx.save();
       drawCtx.lineCap = "round";
       drawCtx.lineJoin = "round";
-      drawCtx.lineWidth = stroke.width;
-      drawCtx.strokeStyle = stroke.color;
-      if (stroke.tool === "highlight") drawCtx.globalAlpha = HIGHLIGHT_ALPHA;
-      if (stroke.tool === "eraser") drawCtx.globalCompositeOperation = "destination-out";
+      drawCtx.lineWidth = width;
+      drawCtx.strokeStyle = st.color;
+      if (st.tool === "highlight") drawCtx.globalAlpha = HIGHLIGHT_ALPHA;
+      if (st.tool === "eraser") drawCtx.globalCompositeOperation = "destination-out";
       drawCtx.beginPath();
-      drawCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
-      stroke.points.forEach(p => drawCtx.lineTo(p.x, p.y));
+      drawCtx.moveTo(points[0].x, points[0].y);
+      points.forEach(p => drawCtx.lineTo(p.x, p.y));
       drawCtx.stroke();
       drawCtx.restore();
+    }
+    function paintStroke() {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawCtx.drawImage(beforeStroke, 0, 0);
+      drawStroke(stroke, stroke.points, stroke.width);
     }
 
     function startDraw(e) {
@@ -1539,7 +1602,12 @@
       if (stroke.points.length < 2) return;
       if (stroke.tool === "highlight") softenHighlights();
       if (activeBookId) {
-        putDrawing(`${activeBookId}|${pdfPageNum}`, { data: drawCanvas.toDataURL("image/png"), updatedAt: Date.now() });
+        const key = `${activeBookId}|${pdfPageNum}`;
+        const old = drawings[key] || {};
+        const W = drawCanvas.width, H = drawCanvas.height;
+        const saved = { tool: stroke.tool, color: stroke.color, w: stroke.width / W, p: stroke.points.map(q => [+(q.x / W).toFixed(4), +(q.y / H).toFixed(4)]) };
+        // data = رسم قديم محفوظ كصورة، والخطوط الجديدة تُرسم فوقه
+        putDrawing(key, { data: old.data || null, strokes: [...(old.strokes || []), saved], updatedAt: Date.now() });
         scheduleSync();
       }
     }
@@ -1554,16 +1622,19 @@
     function paintSavedDrawing() {
       if (isDrawing) return;
       const token = ++paintToken;
-      const saved = activeBookId ? drawings[`${activeBookId}|${pdfPageNum}`]?.data : null;
-      if (!saved) { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); return; }
-      const img = new Image();
-      img.onload = () => {
+      const entry = (activeBookId && drawings[`${activeBookId}|${pdfPageNum}`]) || {};
+      const paint = (img) => {
         if (token !== paintToken) return;
-        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-        drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        const W = drawCanvas.width, H = drawCanvas.height;
+        drawCtx.clearRect(0, 0, W, H);
+        if (img) drawCtx.drawImage(img, 0, 0, W, H);
+        (entry.strokes || []).forEach(st => drawStroke(st, st.p.map(([x, y]) => ({ x: x * W, y: y * H })), st.w * W));
         softenHighlights();
       };
-      img.src = saved;
+      if (!entry.data) return paint(null);
+      const img = new Image();
+      img.onload = () => paint(img);
+      img.src = entry.data;
     }
 
     async function renderPdfPage(num) {
@@ -1726,8 +1797,26 @@
     pdfStage.addEventListener("click", (e) => {
       if (drawTool !== "select" || dragged) return;
       const x = e.clientX / window.innerWidth;
-      if (x > 0.25 && x < 0.75) toggleBars();
+      // الأطراف تقلب الصفحة (كتاب عربي: اليسار = التالية)، والوسط يظهر الأدوات
+      if (x < 0.22) goNext(); else if (x > 0.78) goPrev(); else toggleBars();
     });
+
+    const moreModal = document.getElementById("moreModal");
+    const closeMore = () => moreModal.classList.add("hidden");
+    document.getElementById("moreBtn").onclick = () => moreModal.classList.remove("hidden");
+    moreModal.onclick = (e) => { if (e.target === moreModal) closeMore(); };
+    document.querySelectorAll("[data-style]").forEach(b => b.onclick = () => {
+      applyTheme(b.dataset.style);
+      document.body.classList.remove("bars-hidden");
+      scheduleRerender();
+    });
+    ["fitBtn", "cropBtn", "pageNoteBtn", "fullScreenBtn"].forEach(id => document.getElementById(id).addEventListener("click", closeMore));
+    document.getElementById("drawBtn").onclick = () => setTool("highlight");
+    document.getElementById("noteBtn2").onclick = () => document.getElementById("pageNoteBtn").click();
+    document.getElementById("findBtn").onclick = () => {
+      document.getElementById("panelBtn").click();
+      if (pdfDoc) { showPanel("search"); document.getElementById("findInput").focus(); }
+    };
 
     // ====== قص الهوامش البيضاء ======
     let cropOn = localStorage.getItem("maktabati_crop") === "1";
@@ -1772,7 +1861,6 @@
     const bookmarkBtn = document.getElementById("bookmarkBtn");
     function updateBookmarkBtn() {
       const on = !!bookmarks[`${activeBookId}|${pdfPageNum}`]?.on;
-      bookmarkBtn.textContent = on ? "★" : "☆";
       bookmarkBtn.classList.toggle("tool-active", on);
     }
     bookmarkBtn.onclick = () => {
@@ -1824,7 +1912,7 @@
       panelList.replaceChildren();
       if (tab === "marks") {
         const pages = Object.entries(bookmarks).filter(([k, v]) => v.on && k.startsWith(activeBookId + "|")).map(([k]) => Number(k.split("|")[1])).sort((a, b) => a - b);
-        if (!pages.length) return panelMessage("ما فيه علامات. اضغط ☆ على أي صفحة.");
+        if (!pages.length) return panelMessage("ما فيه علامات. اضغط أيقونة العلامة على أي صفحة.");
         pages.forEach(n => addEntry("علامة مرجعية", n));
       } else if (tab === "toc") {
         const outline = await doc.getOutline();
@@ -1896,7 +1984,7 @@
     document.getElementById("gotoInput").onkeydown = (e) => { if (e.key === "Enter") gotoPage(); };
 
     function setPdfButtons(show) {
-      ["cropBtn", "bookmarkBtn", "panelBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
+      ["cropBtn", "bookmarkBtn", "pageNoteBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
     }
 
     window.openBook = async (fileId, name, forcePage = null) => {
@@ -1913,13 +2001,14 @@
       document.getElementById("driveTab").classList.add("hidden");
       readerView.classList.remove("hidden");
       articleViewer.classList.add("hidden");
-      document.getElementById("pdfTools").classList.remove("hidden");
       document.getElementById("pdfContainer").classList.remove("hidden");
       document.getElementById("readingTitle").textContent = name.replace(/\.pdf$/i, "");
       pageWrapper.classList.add("hidden");
       pdfLoading.classList.remove("hidden");
       pdfLoading.textContent = "جاري تحميل الكتاب بدقة عالية...";
       setTool("select");
+      document.body.classList.toggle("bars-hidden", document.body.classList.contains("theme-dark"));
+      if (document.body.classList.contains("theme-dark")) showToast("اضغط وسط الصفحة للأدوات");
 
       try {
         let blob = await bookStore("readonly", s => s.get(fileId));
@@ -1947,6 +2036,7 @@
 
     document.getElementById("backBtn").onclick = () => {
       closePanel();
+      setTool("select");
       leaveReading();
       scheduleSync();
       readerView.classList.add("hidden");

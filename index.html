@@ -296,15 +296,13 @@
       background: #fff;
     }
     #pdfCanvas {
+      position: absolute;
       display: block;
       filter: var(--pdf-filter);
       transition: filter 0.25s ease;
     }
     #drawCanvas {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
       touch-action: auto;
     }
     #drawCanvas.drawing-mode {
@@ -357,6 +355,60 @@
       .reader-bar [data-sync] { margin-inline-start: auto; }
       #readingTitle { max-width: 140px !important; }
       .pdf-nav { padding: 6px 10px; }
+    }
+
+    /* المكتبة */
+    #bookList { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+    .shelf-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .shelf-cover {
+      aspect-ratio: 3 / 4; cursor: pointer; position: relative; display: flex;
+      align-items: center; justify-content: center; padding: 12px; text-align: center;
+      background: linear-gradient(150deg, #4f46e5, #8b5cf6); color: #fff; font-weight: 800; line-height: 1.6;
+    }
+    .shelf-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .shelf-cover .tag {
+      position: absolute; top: 8px; inset-inline-start: 8px; background: #000a;
+      border-radius: 99px; padding: 2px 9px; font-size: 0.72rem;
+    }
+    .shelf-info { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .shelf-title {
+      font-weight: 800; font-size: 0.9rem; line-height: 1.5; overflow: hidden; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .shelf-actions { display: flex; gap: 6px; margin-top: auto; }
+    .shelf-actions button { padding: 6px 9px; }
+    .shelf-actions button:first-child { flex: 1; }
+    .goal-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+
+    /* لوحة الفهرس والعلامات والبحث */
+    .panel-modal { max-height: 80vh; max-height: 80dvh; display: flex; flex-direction: column; }
+    .panel-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .panel-row input { margin: 0; min-width: 0; }
+    .panel-row .chip { flex: 1; justify-content: center; }
+    #panelList { overflow: auto; flex: 1; min-height: 120px; }
+    #panelList button {
+      display: flex; justify-content: space-between; width: 100%; text-align: start;
+      background: transparent; color: var(--text); border-bottom: 1px solid var(--border); border-radius: 0;
+      font-weight: 500;
+    }
+    #panelList p { color: var(--muted); text-align: center; }
+
+    @media (max-width: 640px) {
+      #bookList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      #fitBtn { font-size: 0 !important; }
+      #fitBtn::before { content: "↔"; font-size: 0.8rem; }
+    }
+
+    /* الجوال بالعرض: أشرطة أنحف */
+    @media (max-height: 500px) {
+      .reader-bar { padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
+      .reader-bar > div, .reader-bar .reader-tools { flex-wrap: nowrap; flex-shrink: 0; }
+      .reader-bar button, .pdf-nav button { padding: 4px 8px; font-size: 0.78rem; }
+      .pdf-nav { padding: 3px 10px; }
+      #readingTitle { max-width: 90px !important; }
     }
 
     .hidden { display: none !important; }
@@ -417,17 +469,12 @@
 
       <div id="driveAppBox" class="hidden">
         <div id="continueReadingBox" class="continue-card hidden"></div>
-
-        <div class="panel" style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;">
-          <div>
-            <strong style="font-size:1.02rem;">إضافة كتاب PDF جديد</strong>
-            <div style="font-size:0.84rem; color:var(--muted);">يُرفع مباشرة إلى مجلد "Maktabati" في Google Drive</div>
+        <div class="panel">
+          <div class="goal-row">
+            <strong id="goalText"></strong>
+            <button id="goalBtn" class="secondary">تغيير الهدف</button>
           </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <input type="file" id="fileInput" accept=".pdf" style="color:var(--text); max-width:210px;" />
-            <button id="uploadBtn">رفع الكتاب</button>
-            <button id="refreshBtn" class="secondary">تحديث</button>
-          </div>
+          <div class="progress-bar"><div id="goalFill" class="progress-fill"></div></div>
         </div>
 
         <div class="filter-chips" id="statusFilters">
@@ -442,7 +489,12 @@
             <h2>كتبي السحابية</h2>
             <span id="booksCount" class="badge">0</span>
           </div>
-          <span id="statusText" style="font-size:0.84rem; color:var(--muted);"></span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="file" id="fileInput" accept=".pdf" class="hidden" />
+            <button id="uploadBtn">+ إضافة كتاب</button>
+            <button id="refreshBtn" class="secondary" title="تحديث">🔄</button>
+          </div>
+          <span id="statusText" style="font-size:0.84rem; color:var(--muted); width:100%;"></span>
         </div>
         <div id="bookList" class="grid"></div>
       </div>
@@ -456,6 +508,8 @@
             <button id="backBtn" class="secondary">→ المكتبة</button>
             <strong id="readingTitle" style="font-size:0.95rem; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></strong>
             <button class="secondary sync-chip hidden" data-sync></button>
+            <button id="bookmarkBtn" class="secondary hidden" title="علامة مرجعية">☆</button>
+            <button id="panelBtn" class="secondary hidden" title="الفهرس والعلامات والبحث">☰</button>
           </div>
 
           <div class="reader-tools">
@@ -467,6 +521,7 @@
               <button class="secondary" id="toolClear" title="مسح رسم الصفحة">🗑️</button>
               <button class="ghost" id="pageNoteBtn" title="إضافة ملاحظة لهذه الصفحة">📝 ملاحظة</button>
             </div>
+            <button id="cropBtn" class="secondary hidden" title="قص الهوامش البيضاء">✂️</button>
             <button id="fitBtn" class="secondary" title="ملاءمة الصفحة أو العرض">↔ العرض</button>
             <button id="zoomOutBtn" class="secondary" title="تصغير">-</button>
             <button id="zoomInBtn" class="secondary" title="تكبير">+</button>
@@ -504,6 +559,26 @@
         <button id="closeModalBtn" class="secondary">إلغاء</button>
         <button id="saveNoteBtn">حفظ</button>
       </div>
+    </div>
+  </div>
+
+  <div id="panelModal" class="modal-backdrop hidden">
+    <div class="modal panel-modal">
+      <div class="panel-row">
+        <input type="number" id="gotoInput" inputmode="numeric" min="1" placeholder="رقم الصفحة" />
+        <button id="gotoBtn">انتقال</button>
+        <button id="panelCloseBtn" class="secondary">✕</button>
+      </div>
+      <div class="panel-row">
+        <button class="chip" data-panel="toc">الفهرس</button>
+        <button class="chip" data-panel="marks">العلامات</button>
+        <button class="chip" data-panel="search">بحث</button>
+      </div>
+      <form id="findForm" class="panel-row hidden">
+        <input type="search" id="findInput" placeholder="ابحث داخل الكتاب..." />
+        <button>ابحث</button>
+      </form>
+      <div id="panelList"></div>
     </div>
   </div>
 
@@ -594,7 +669,7 @@
       filtered.forEach((n, idx) => {
         const div = document.createElement("div");
         div.className = "book-card";
-        const jumpBtn = n.bookId ? `<button class="ghost" onclick="openBookAtPage('${n.bookId}', '${escapeHtml(n.bookName || "").replace(/'/g, "\\'")}', ${n.page || 1})">فتح ص ${n.page}</button>` : "";
+        const jumpBtn = n.bookId ? `<button class="ghost" data-jump>فتح ص ${Number(n.page) || 1}</button>` : "";
         div.innerHTML = `
           <div class="card-top">
             <div class="cover ${colors[idx % colors.length]}">${escapeHtml(n.title.trim().charAt(0) || "م")}</div>
@@ -612,6 +687,8 @@
             <button class="danger-soft" onclick="deleteNote('${n.id}')">حذف</button>
           </div>
         `;
+        const jump = div.querySelector("[data-jump]");
+        if (jump) jump.onclick = () => openBook(n.bookId, n.bookName || "", Number(n.page) || 1);
         list.appendChild(div);
       });
     }
@@ -649,6 +726,7 @@
       currentReaderMode = "article";
       enterReading();
       document.getElementById("fitBtn").classList.add("hidden");
+      setPdfButtons(false);
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
@@ -759,7 +837,7 @@
     const SCOPES = "https://www.googleapis.com/auth/drive.file";
     let accessToken = localStorage.getItem("maktabati_token") || null;
     let folderId = localStorage.getItem("maktabati_folder") || null;
-    let driveBooks = [];
+    let driveBooks = JSON.parse(localStorage.getItem("maktabati_books") || "[]");
     let bookProgress = JSON.parse(localStorage.getItem("maktabati_progress") || "{}");
     let bookCovers = JSON.parse(localStorage.getItem("maktabati_covers") || "{}");
     let activeStatusFilter = "all";
@@ -772,11 +850,13 @@
 
     window.onload = () => {
       setSyncStatus("");
+      renderGoal();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-      if (accessToken) showDriveApp();
+      if (accessToken || driveBooks.length) showDriveApp();
     };
 
     function initAuth() {
+      if (!window.google?.accounts) { showToast("تعذر الاتصال بـ Google. تأكد من الإنترنت"); return; }
       const tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
         scope: SCOPES,
@@ -795,6 +875,8 @@
     document.getElementById("driveLoginBtn").onclick = initAuth;
     logoutBtn.onclick = () => {
       localStorage.removeItem("maktabati_token");
+      localStorage.removeItem("maktabati_books");
+      driveBooks = [];
       accessToken = null;
       needsLogin = false;
       setSyncStatus("");
@@ -809,29 +891,32 @@
       driveAppBox.classList.remove("hidden");
       authBtn.classList.add("hidden");
       logoutBtn.classList.remove("hidden");
-      await ensureFolder();
-      await syncNow();
-      await loadBooks();
+      refreshLibraryViews();
+      try {
+        await ensureFolder();
+        await syncNow();
+        await loadBooks();
+      } catch (err) {
+        console.warn(err);
+        setSyncStatus(needsLogin ? "⚠️ اضغط لإعادة الربط" : "📴 بدون اتصال");
+        statusText.textContent = "تعرض آخر قائمة محفوظة";
+      }
     }
 
     async function ensureFolder() {
       if (folderId) return folderId;
       const q = encodeURIComponent("name='Maktabati' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=createdTime`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
-      });
-      if (res.status === 401) { logoutBtn.click(); return; }
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&orderBy=createdTime`);
       const data = await res.json();
       if (data.files && data.files.length > 0) {
         folderId = data.files[0].id;
       } else {
-        const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
+        const createRes = await driveFetch("https://www.googleapis.com/drive/v3/files", {
           method: "POST",
-          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: "Maktabati", mimeType: "application/vnd.google-apps.folder" })
         });
-        const folder = await createRes.json();
-        folderId = folder.id;
+        folderId = (await createRes.json()).id;
       }
       localStorage.setItem("maktabati_folder", folderId);
       return folderId;
@@ -840,15 +925,18 @@
     async function loadBooks() {
       statusText.textContent = "جاري المزامنة...";
       const q = encodeURIComponent(`'${folderId}' in parents and mimeType='application/pdf' and trashed=false`);
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
-      });
-      if (res.status === 401) { logoutBtn.click(); return; }
-      const data = await res.json();
-      driveBooks = data.files || [];
+      const files = [];
+      let pageToken = "";
+      do {
+        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1000&fields=nextPageToken,files(id,name)${pageToken ? "&pageToken=" + pageToken : ""}`);
+        const data = await res.json();
+        files.push(...(data.files || []));
+        pageToken = data.nextPageToken || "";
+      } while (pageToken);
+      driveBooks = files;
+      localStorage.setItem("maktabati_books", JSON.stringify(files));
       statusText.textContent = "متزامن مع Google Drive";
-      renderContinueReading();
-      renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
+      refreshLibraryViews();
     }
 
     function getBookStatus(fileId) {
@@ -872,12 +960,30 @@
     let drawings = {}; // "bookId|page" => { data, updatedAt }   (data = null يعني ممسوح)
     const dbPromise = new Promise((resolve) => {
       try {
-        const req = indexedDB.open("maktabati", 1);
-        req.onupgradeneeded = () => req.result.createObjectStore("draw");
-        req.onsuccess = () => resolve(req.result);
+        const req = indexedDB.open("maktabati", 2);
+        req.onupgradeneeded = () => ["draw", "books"].forEach(n => {
+          if (!req.result.objectStoreNames.contains(n)) req.result.createObjectStore(n);
+        });
+        req.onblocked = () => resolve(null);
+        req.onsuccess = () => { req.result.onversionchange = () => req.result.close(); resolve(req.result); };
         req.onerror = () => resolve(null);
       } catch (e) { resolve(null); }
     });
+    let savedBooks = new Set();
+    async function bookStore(mode, action) {
+      const db = await dbPromise;
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction("books", mode);
+          const req = action(tx.objectStore("books"));
+          tx.oncomplete = () => resolve(req.result === undefined ? mode === "readwrite" : req.result);
+          tx.onerror = tx.onabort = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    bookStore("readonly", s => s.getAllKeys()).then(keys => { savedBooks = new Set(keys || []); refreshLibraryViews(); });
+
     async function putDrawing(key, value) {
       drawings[key] = value;
       const db = await dbPromise;
@@ -998,6 +1104,12 @@
           bookProgress[id] = { ...win, openedAt };
         }
       }
+      for (const r of remotes) {
+        mergeNewest(bookmarks, r.bookmarks);
+        mergeDays(r.days);
+        if (r.goal && (r.goal.updatedAt || 0) > goal.updatedAt) goal = r.goal;
+      }
+      saveExtras();
       const before = stable(notes);
       notes = Object.values(noteMap)
         .filter(n => !(n.id in deleted))
@@ -1010,7 +1122,7 @@
       if (last) localStorage.setItem("maktabati_last_book", last[0]);
       if (before !== stable(notes)) renderNotes(document.getElementById("searchInput").value.trim().toLowerCase());
 
-      const merged = { version: 1, progress: bookProgress, notes, deletedNotes };
+      const merged = { version: 2, progress: bookProgress, notes, deletedNotes, bookmarks, days, goal };
       if (mine.length !== 1 || stable(remotes[0]) !== stable(merged)) {
         await writeJson(mine[0]?.id, DATA_FILE, merged);
       }
@@ -1089,8 +1201,54 @@
       return syncing;
     }
 
+    // ====== العلامات المرجعية وهدف القراءة ======
+    let bookmarks = JSON.parse(localStorage.getItem("maktabati_bookmarks") || "{}"); // "bookId|page" => { on, updatedAt }
+    let days = JSON.parse(localStorage.getItem("maktabati_days") || "{}"); // "2026-01-01" => ["bookId|page"]
+    let goal = JSON.parse(localStorage.getItem("maktabati_goal") || '{"pages":10,"updatedAt":0}');
+    function saveExtras() {
+      localStorage.setItem("maktabati_bookmarks", JSON.stringify(bookmarks));
+      localStorage.setItem("maktabati_days", JSON.stringify(days));
+      localStorage.setItem("maktabati_goal", JSON.stringify(goal));
+      renderGoal();
+    }
+    function dayKey(offset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function mergeDays(other) {
+      for (const [day, keys] of Object.entries(other || {})) days[day] = [...new Set([...(days[day] || []), ...keys])].sort();
+      Object.keys(days).sort().slice(0, -90).forEach(d => delete days[d]);
+    }
+    function renderGoal() {
+      const today = (days[dayKey()] || []).length;
+      let streak = 0;
+      for (let i = today >= goal.pages ? 0 : 1; i < 90 && (days[dayKey(i)] || []).length >= goal.pages; i++) streak++;
+      document.getElementById("goalText").textContent = `🎯 اليوم: ${today} من ${goal.pages} صفحة${streak ? ` · 🔥 ${streak} يوم متتالي` : ""}`;
+      document.getElementById("goalFill").style.width = Math.min(100, (today / goal.pages) * 100) + "%";
+    }
+    document.getElementById("goalBtn").onclick = () => {
+      const n = parseInt(prompt("كم صفحة تبغى تقرأ في اليوم؟", goal.pages), 10);
+      if (!(n > 0)) return;
+      goal = { pages: n, updatedAt: Date.now() };
+      saveExtras();
+      scheduleSync();
+    };
+    // الصفحة تنحسب إذا بقيت عليها 5 ثواني
+    let readTimer = null;
+    function countPage(bookId, num) {
+      clearTimeout(readTimer);
+      readTimer = setTimeout(() => {
+        if (bookId !== activeBookId || num !== pdfPageNum || document.hidden || readerView.classList.contains("hidden")) return;
+        mergeDays({ [dayKey()]: [`${bookId}|${num}`] });
+        saveExtras();
+        scheduleSync();
+      }, 5000);
+    }
+
     function refreshLibraryViews() {
       if (!readerView.classList.contains("hidden")) return;
+      renderGoal();
       renderContinueReading();
       renderBooks(document.getElementById("searchInput").value.trim().toLowerCase());
     }
@@ -1141,8 +1299,9 @@
             <div class="progress-label">صفحة ${p.page} من ${p.total} (${pct}%)</div>
           </div>
         </div>
-        <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">أكمل (ص ${p.page})</button>
+        <button data-continue>أكمل (ص ${p.page})</button>
       `;
+      box.querySelector("[data-continue]").onclick = () => openBook(file.id, file.name);
     }
 
     function renderBooks(filter = "") {
@@ -1162,52 +1321,77 @@
         const p = bookProgress[file.id];
         const status = getBookStatus(file.id);
         const pct = p && p.total ? Math.round((p.page / p.total) * 100) : 0;
-        const statusLabel = status === "done" ? "مكتمل" : status === "reading" ? "أقرؤه الآن" : "جديد";
+        const title = escapeHtml(file.name.replace(/\.pdf$/i, ""));
         const coverUrl = bookCovers[file.id];
+        const statusLabel = status === "done" ? "مكتمل" : status === "reading" ? "أقرؤه الآن" : "جديد";
         const div = document.createElement("div");
-        div.className = "book-card";
+        div.className = "shelf-card";
         div.innerHTML = `
-          <div class="card-top">
-            <div class="cover ${coverUrl ? "" : "c2"}">${coverUrl ? `<img src="${coverUrl}" alt="cover" />` : `PDF`}</div>
-            <div style="flex:1; min-width:0;">
-              <span class="badge ${status === "done" ? "done" : ""}" style="margin-bottom:6px; display:inline-block;">${statusLabel}</span>
-              <div class="card-title">${escapeHtml(file.name.replace(/\.pdf$/i, ""))}</div>
-              ${p && p.total ? `
-                <div class="progress-wrap">
-                  <div class="progress-bar"><div class="progress-fill ${status === "done" ? "done" : ""}" style="width:${pct}%"></div></div>
-                  <div class="progress-label">صفحة ${p.page} من ${p.total} (${pct}%)</div>
-                </div>` : `<div class="progress-label">لم تبدأ القراءة بعد</div>`}
+          <div class="shelf-cover">
+            ${coverUrl ? `<img src="${coverUrl}" alt="" />` : title}
+            <span class="tag">${statusLabel}${savedBooks.has(file.id) ? " · 📥" : ""}</span>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">${title}</div>
+            <div class="progress-bar"><div class="progress-fill ${status === "done" ? "done" : ""}" style="width:${pct}%"></div></div>
+            <div class="progress-label">${p && p.total ? `صفحة ${p.page} من ${p.total}` : "لم تبدأ بعد"}</div>
+            <div class="shelf-actions">
+              <button data-act="open">${status === "reading" ? "متابعة" : "قراءة"}</button>
+              <button class="secondary" data-act="rename" title="تغيير الاسم">✏️</button>
+              <button class="danger-soft" data-act="delete" title="حذف">🗑️</button>
             </div>
           </div>
-          <div class="card-actions">
-            <button onclick="openBook('${file.id}', '${file.name.replace(/'/g, "\\'")}')">${status === "reading" ? `متابعة (ص ${p.page})` : status === "done" ? "إعادة القراءة" : "قراءة الكتاب"}</button>
-          </div>
         `;
+        const open = () => openBook(file.id, file.name);
+        div.querySelector(".shelf-cover").onclick = open;
+        div.querySelector('[data-act="open"]').onclick = open;
+        div.querySelector('[data-act="rename"]').onclick = () => renameBook(file);
+        div.querySelector('[data-act="delete"]').onclick = () => deleteBook(file);
         list.appendChild(div);
       });
     }
 
-    document.getElementById("refreshBtn").onclick = async () => { await syncNow(); await loadBooks(); };
+    async function updateDriveFile(id, changes) {
+      await driveFetch(`https://www.googleapis.com/drive/v3/files/${id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(changes)
+      });
+    }
+    async function renameBook(file) {
+      const name = (prompt("اسم الكتاب الجديد:", file.name.replace(/\.pdf$/i, "")) || "").trim();
+      if (!name) return;
+      try {
+        await updateDriveFile(file.id, { name: name.replace(/\.pdf$/i, "") + ".pdf" });
+        await loadBooks();
+      } catch (e) { showToast("تعذر تغيير الاسم. تأكد من الاتصال وربط Drive"); }
+    }
+    async function deleteBook(file) {
+      if (!confirm(`حذف "${file.name}"؟\nينتقل إلى سلة المهملات في Drive وتقدر تسترجعه خلال 30 يوم.`)) return;
+      try {
+        await updateDriveFile(file.id, { trashed: true });
+        await bookStore("readwrite", s => s.delete(file.id));
+        savedBooks.delete(file.id);
+        await loadBooks();
+      } catch (e) { showToast("تعذر الحذف. تأكد من الاتصال وربط Drive"); }
+    }
 
-    document.getElementById("uploadBtn").onclick = async () => {
+    document.getElementById("refreshBtn").onclick = showDriveApp;
+
+    document.getElementById("uploadBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = async () => {
       const file = document.getElementById("fileInput").files[0];
-      if (!file) { alert("اختر ملف PDF أولاً"); return; }
+      if (!file) return;
       statusText.textContent = "جاري الرفع...";
       const metadata = { name: file.name, parents: [folderId] };
       const form = new FormData();
       form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
       form.append("file", file);
-      const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
-        body: form
-      });
-      if (res.ok) {
-        document.getElementById("fileInput").value = "";
+      try {
+        await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", body: form });
         await loadBooks();
-      } else {
-        statusText.textContent = "حدث خطأ أثناء الرفع.";
+      } catch (e) {
+        statusText.textContent = "حدث خطأ أثناء الرفع. تأكد من الاتصال وربط Drive.";
       }
+      document.getElementById("fileInput").value = "";
     };
 
     // ====== قارئ PDF.js عالي الدقة (Retina / High-DPI) ======
@@ -1322,17 +1506,20 @@
       }
       if (seq !== renderSeq) return;
 
+      const crop = cropOn ? await findContentBox(page) : { x: 0, y: 0, w: 1, h: 1 };
+      if (seq !== renderSeq) return;
+
       // "الصفحة": كاملة داخل الشاشة بدون تمرير. "العرض": بعرض الشاشة
       const stage = document.getElementById("pdfStage");
       const availW = Math.max(200, stage.clientWidth - 16);
       const availH = Math.max(200, stage.clientHeight - 16);
       const baseViewport = page.getViewport({ scale: 1 });
-      let fitScale = availW / baseViewport.width;
-      if (fitMode === "page") fitScale = Math.min(fitScale, availH / baseViewport.height);
+      let fitScale = availW / (baseViewport.width * crop.w);
+      if (fitMode === "page") fitScale = Math.min(fitScale, availH / (baseViewport.height * crop.h));
       fitScale *= pdfZoom;
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-
       const viewport = page.getViewport({ scale: fitScale });
+      // حد أقصى لحجم اللوحة حتى لا تفشل على آيفون
+      const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(12e6 / (viewport.width * viewport.height)));
       pdfCanvas.width = Math.floor(viewport.width * dpr);
       pdfCanvas.height = Math.floor(viewport.height * dpr);
       pdfCanvas.style.width = Math.floor(viewport.width) + "px";
@@ -1340,6 +1527,16 @@
 
       drawCanvas.width = pdfCanvas.width;
       drawCanvas.height = pdfCanvas.height;
+
+      // اللوحتان بحجم الصفحة كاملة (حتى يبقى الرسم في مكانه)، والإطار يقص الهوامش
+      pageWrapper.style.width = Math.floor(viewport.width * crop.w) + "px";
+      pageWrapper.style.height = Math.floor(viewport.height * crop.h) + "px";
+      for (const c of [pdfCanvas, drawCanvas]) {
+        c.style.width = pdfCanvas.style.width;
+        c.style.height = pdfCanvas.style.height;
+        c.style.left = -crop.x * viewport.width + "px";
+        c.style.top = -crop.y * viewport.height + "px";
+      }
 
       pdfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       pageWrapper.classList.remove("hidden");
@@ -1364,14 +1561,19 @@
 
       if (activeBookId) saveProgress(activeBookId, activeBookName, num, pdfDoc.numPages);
 
-      if (num === 1 && activeBookId && !bookCovers[activeBookId]) {
+      updateBookmarkBtn();
+      if (activeBookId) countPage(activeBookId, num);
+
+      if (activeBookId && !bookCovers[activeBookId]) {
         try {
           const thumbCanvas = document.createElement("canvas");
-          const tv = page.getViewport({ scale: 0.35 });
+          const first = await doc.getPage(1);
+          const tv = first.getViewport({ scale: 260 / first.getViewport({ scale: 1 }).width });
           thumbCanvas.width = tv.width;
           thumbCanvas.height = tv.height;
-          await page.render({ canvasContext: thumbCanvas.getContext("2d"), viewport: tv }).promise;
-          bookCovers[activeBookId] = thumbCanvas.toDataURL("image/jpeg", 0.65);
+          const coverId = activeBookId;
+          await first.render({ canvasContext: thumbCanvas.getContext("2d"), viewport: tv }).promise;
+          bookCovers[coverId] = thumbCanvas.toDataURL("image/jpeg", 0.7);
           localStorage.setItem("maktabati_covers", JSON.stringify(bookCovers));
         } catch (e) {}
       }
@@ -1395,7 +1597,7 @@
     // التحكم بالكيبورد (Space والأسهم)
     window.addEventListener("keydown", (e) => {
       if (currentReaderMode !== "pdf" || readerView.classList.contains("hidden")) return;
-      if (!noteModal.classList.contains("hidden")) return;
+      if (!noteModal.classList.contains("hidden") || !panelModal.classList.contains("hidden")) return;
       if (e.code === "Space" || e.code === "ArrowLeft") {
         e.preventDefault();
         goNext();
@@ -1430,9 +1632,175 @@
       if (x > 0.25 && x < 0.75) toggleBars();
     });
 
-    window.openBookAtPage = async (fileId, name, pageNum) => {
-      await openBook(fileId, name, pageNum);
+    // ====== قص الهوامش البيضاء ======
+    let cropOn = localStorage.getItem("maktabati_crop") === "1";
+    const cropBtn = document.getElementById("cropBtn");
+    cropBtn.classList.toggle("tool-active", cropOn);
+    cropBtn.onclick = () => {
+      cropOn = !cropOn;
+      localStorage.setItem("maktabati_crop", cropOn ? "1" : "0");
+      cropBtn.classList.toggle("tool-active", cropOn);
+      rerender();
     };
+    const boxCache = new WeakMap();
+    async function findContentBox(page) {
+      if (boxCache.has(page)) return boxCache.get(page);
+      const vp = page.getViewport({ scale: 300 / page.getViewport({ scale: 1 }).width });
+      const c = document.createElement("canvas");
+      c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4;
+        // لون الخلفية يؤخذ من زاوية الصفحة
+        if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 40) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+      let box = { x: 0, y: 0, w: 1, h: 1 };
+      if (x1 > x0 && y1 > y0) {
+        const pad = 6;
+        const x = Math.max(0, x0 - pad) / c.width, y = Math.max(0, y0 - pad) / c.height;
+        const w = Math.min(c.width, x1 + pad) / c.width - x, h = Math.min(c.height, y1 + pad) / c.height - y;
+        // لا نكبّر صفحة شبه فارغة بشكل مبالغ
+        if (w > 0.4 && h > 0.3) box = { x, y, w, h };
+      }
+      boxCache.set(page, box);
+      return box;
+    }
+
+    // ====== العلامات المرجعية ======
+    const bookmarkBtn = document.getElementById("bookmarkBtn");
+    function updateBookmarkBtn() {
+      const on = !!bookmarks[`${activeBookId}|${pdfPageNum}`]?.on;
+      bookmarkBtn.textContent = on ? "★" : "☆";
+      bookmarkBtn.classList.toggle("tool-active", on);
+    }
+    bookmarkBtn.onclick = () => {
+      if (!pdfDoc) return;
+      const key = `${activeBookId}|${pdfPageNum}`;
+      bookmarks[key] = { on: !bookmarks[key]?.on, updatedAt: Date.now() };
+      saveExtras();
+      updateBookmarkBtn();
+      scheduleSync();
+      showToast(bookmarks[key].on ? "انحفظت العلامة" : "انشالت العلامة");
+    };
+
+    // ====== لوحة الفهرس والعلامات والبحث ======
+    const panelModal = document.getElementById("panelModal");
+    const panelList = document.getElementById("panelList");
+    const findForm = document.getElementById("findForm");
+    const textCache = new WeakMap();
+    let panelJob = 0;
+
+    function goToPage(n) {
+      if (!pdfDoc) return;
+      pdfPageNum = Math.min(pdfDoc.numPages, Math.max(1, n));
+      closePanel();
+      pdfStage.scrollTo(0, 0);
+      renderPdfPage(pdfPageNum);
+    }
+    function closePanel() { panelJob++; panelModal.classList.add("hidden"); }
+    function panelMessage(text) {
+      const p = document.createElement("p");
+      p.textContent = text;
+      panelList.replaceChildren(p);
+    }
+    function addEntry(label, num, depth = 0) {
+      const b = document.createElement("button");
+      const a = document.createElement("span"), z = document.createElement("span");
+      a.textContent = label;
+      z.textContent = `ص ${num}`;
+      b.style.paddingInlineStart = 14 + depth * 16 + "px";
+      b.append(a, z);
+      b.onclick = () => goToPage(num);
+      panelList.appendChild(b);
+    }
+
+    async function showPanel(tab) {
+      const job = ++panelJob;
+      const doc = pdfDoc;
+      panelModal.querySelectorAll("[data-panel]").forEach(c => c.classList.toggle("active", c.dataset.panel === tab));
+      findForm.classList.toggle("hidden", tab !== "search");
+      panelList.replaceChildren();
+      if (tab === "marks") {
+        const pages = Object.entries(bookmarks).filter(([k, v]) => v.on && k.startsWith(activeBookId + "|")).map(([k]) => Number(k.split("|")[1])).sort((a, b) => a - b);
+        if (!pages.length) return panelMessage("ما فيه علامات. اضغط ☆ على أي صفحة.");
+        pages.forEach(n => addEntry("علامة مرجعية", n));
+      } else if (tab === "toc") {
+        const outline = await doc.getOutline();
+        if (job !== panelJob) return;
+        if (!outline || !outline.length) return panelMessage("هذا الكتاب ما فيه فهرس مدمج. استخدم رقم الصفحة.");
+        const walk = async (items, depth) => {
+          for (const item of items) {
+            try {
+              const dest = typeof item.dest === "string" ? await doc.getDestination(item.dest) : item.dest;
+              const index = typeof dest[0] === "object" ? await doc.getPageIndex(dest[0]) : dest[0];
+              if (job !== panelJob) return;
+              addEntry(item.title, index + 1, depth);
+            } catch (e) {}
+            if (item.items?.length) await walk(item.items, depth + 1);
+          }
+        };
+        await walk(outline, 0);
+      }
+    }
+
+    // توحيد النص العربي: بدون تشكيل، وأشكال الحروف المتقاربة واحدة
+    const normalize = (t) => t.normalize("NFKC").toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/\s+/g, " ");
+
+    findForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const query = normalize(document.getElementById("findInput").value.trim());
+      if (!query || !pdfDoc) return;
+      const job = ++panelJob;
+      const doc = pdfDoc;
+      if (!textCache.has(doc)) textCache.set(doc, []);
+      const texts = textCache.get(doc);
+      panelList.replaceChildren();
+      const status = document.createElement("p");
+      panelList.appendChild(status);
+      let found = 0, anyText = false;
+      for (let n = 1; n <= doc.numPages; n++) {
+        if (texts[n] === undefined) {
+          const content = await (await doc.getPage(n)).getTextContent();
+          texts[n] = normalize(content.items.map(i => i.str + (i.hasEOL ? " " : "")).join(""));
+        }
+        if (job !== panelJob) return;
+        if (texts[n].trim()) anyText = true;
+        const at = texts[n].indexOf(query);
+        if (at >= 0) {
+          found++;
+          addEntry("…" + texts[n].slice(Math.max(0, at - 25), at + query.length + 35) + "…", n);
+        }
+        status.textContent = `جاري البحث... ${n} / ${doc.numPages}`;
+      }
+      status.textContent = found ? `وجدتها في ${found} صفحة` : anyText ? "ما لقيت شي" : "هذا الكتاب صور (سكان) وما فيه نص ينبحث فيه";
+    };
+
+    document.getElementById("panelBtn").onclick = () => {
+      if (!pdfDoc) return;
+      const input = document.getElementById("gotoInput");
+      input.value = "";
+      input.placeholder = `رقم الصفحة (1 - ${pdfDoc.numPages})`;
+      panelModal.classList.remove("hidden");
+      showPanel("toc");
+    };
+    panelModal.querySelectorAll("[data-panel]").forEach(c => c.onclick = () => showPanel(c.dataset.panel));
+    document.getElementById("panelCloseBtn").onclick = closePanel;
+    panelModal.onclick = (e) => { if (e.target === panelModal) closePanel(); };
+    const gotoPage = () => { const n = parseInt(document.getElementById("gotoInput").value, 10); if (n) goToPage(n); };
+    document.getElementById("gotoBtn").onclick = gotoPage;
+    document.getElementById("gotoInput").onkeydown = (e) => { if (e.key === "Enter") gotoPage(); };
+
+    function setPdfButtons(show) {
+      ["cropBtn", "bookmarkBtn", "panelBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
+    }
 
     window.openBook = async (fileId, name, forcePage = null) => {
       currentReaderMode = "pdf";
@@ -1442,6 +1810,7 @@
       pdfZoom = 1.0;
       enterReading();
       fitBtn.classList.remove("hidden");
+      setPdfButtons(true);
       mainToolbar.classList.add("hidden");
       document.getElementById("articlesTab").classList.add("hidden");
       document.getElementById("driveTab").classList.add("hidden");
@@ -1456,22 +1825,31 @@
       setTool("select");
 
       try {
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        if (!res.ok) throw new Error("فشل التحميل");
-        const arrayBuffer = await res.arrayBuffer();
-        await syncNow(); // آخر صفحة من أي جهاز قبل الفتح
-        pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let blob = await bookStore("readonly", s => s.get(fileId));
+        if (!blob) {
+          const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+          blob = await res.blob();
+          if (await bookStore("readwrite", s => s.put(blob, fileId))) {
+            savedBooks.add(fileId);
+            navigator.storage?.persist?.();
+          }
+        }
+        const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+        // آخر صفحة من أي جهاز قبل الفتح (لا ننتظر أكثر من 3 ثواني)
+        await Promise.race([syncNow(), new Promise(r => setTimeout(r, 3000))]);
+        if (activeBookId !== fileId) return;
+        pdfDoc = doc;
         const saved = bookProgress[fileId];
         pdfPageNum = forcePage || (saved && saved.page >= 1 && saved.page <= pdfDoc.numPages ? saved.page : 1);
         await renderPdfPage(pdfPageNum);
       } catch (err) {
+        console.warn(err);
         pdfLoading.textContent = "حدث خطأ أثناء فتح الكتاب. تأكد من الاتصال أو إعادة ربط Drive.";
       }
     };
 
     document.getElementById("backBtn").onclick = () => {
+      closePanel();
       leaveReading();
       scheduleSync();
       readerView.classList.add("hidden");

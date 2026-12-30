@@ -1722,18 +1722,49 @@
       }
     }
 
-    function goPrev() {
-      if (pdfPageNum <= 1) return;
-      pdfPageNum--;
-      renderPdfPage(pdfPageNum);
-      document.getElementById("pdfStage").scrollTo(0, 0);
+    // ====== قلب الصفحة بحركة ======
+    let turning = false;
+    // step: +1 التالية، -1 السابقة. كتاب عربي: التالية تخرج الصفحة لليمين
+    async function turnPage(step, fromX = 0) {
+      const target = pdfPageNum + step;
+      if (turning || !pdfDoc || target < 1 || target > pdfDoc.numPages) return settlePage(fromX);
+      turning = true;
+      const side = step > 0 ? 1 : -1;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const move = (from, to, ms) => pageWrapper.animate([from, to], { duration: calm ? 1 : ms, easing: "ease-out", fill: "forwards" });
+      try {
+        const out = move(pageLook(fromX), pageLook(side * pdfStage.clientWidth), 170);
+        await out.finished;
+        pageWrapper.style.transform = "";
+        pdfPageNum = target;
+        pdfStage.scrollTo(0, 0);
+        await renderPdfPage(pdfPageNum);
+        out.cancel();
+        const back = move(pageLook(-side * pdfStage.clientWidth), pageLook(0), 220);
+        await back.finished;
+        back.cancel();
+      } finally {
+        turning = false;
+      }
     }
-    function goNext() {
-      if (!pdfDoc || pdfPageNum >= pdfDoc.numPages) return;
-      pdfPageNum++;
-      renderPdfPage(pdfPageNum);
-      document.getElementById("pdfStage").scrollTo(0, 0);
+    // شكل الصفحة وهي تتحرك: انزلاق مع ميلان خفيف كأنها تلف
+    function pageLook(x) {
+      const part = Math.max(-1, Math.min(1, x / (pdfStage.clientWidth || 1)));
+      return { transform: `translateX(${x}px) perspective(1200px) rotateY(${part * 28}deg)`, opacity: 1 - Math.abs(part) * 0.45 };
     }
+    function dragPage(x) {
+      const look = pageLook(x);
+      pageWrapper.style.transform = look.transform;
+      pageWrapper.style.opacity = look.opacity;
+    }
+    // السحبة قصيرة: ترجع الصفحة مكانها
+    function settlePage(fromX) {
+      pageWrapper.style.transform = "";
+      pageWrapper.style.opacity = "";
+      if (fromX) pageWrapper.animate([pageLook(fromX), pageLook(0)], { duration: 180, easing: "ease-out" });
+    }
+    function goPrev() { turnPage(-1); }
+    function goNext() { turnPage(1); }
     document.getElementById("prevPageBtn").onclick = goPrev;
     document.getElementById("nextPageBtn").onclick = goNext;
 
@@ -1752,27 +1783,50 @@
       }
     });
 
-    // السحب بالإصبع (Swipe) على الجوال والآيباد
-    let touchStartX = 0;
+    // السحب بالإصبع: لازم سحبة أفقية طويلة بإصبع واحد
     const pdfStage = document.getElementById("pdfStage");
+    let swipe = null;
+    const zoomedIn = () => pdfZoom > 1.01 || (window.visualViewport?.scale || 1) > 1.01 || pdfStage.scrollWidth > pdfStage.clientWidth + 2;
+    function cancelSwipe() {
+      if (swipe?.sideways) settlePage(swipe.dx);
+      swipe = null;
+    }
     pdfStage.addEventListener("touchstart", (e) => {
-      if (drawTool !== "select") return;
-      touchStartX = e.changedTouches[0].screenX;
+      // إصبعين (تكبير/تصغير) تلغي القلب
+      if (e.touches.length > 1) return cancelSwipe();
+      if (drawTool !== "select" || turning || zoomedIn()) { swipe = null; return; }
+      swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, sideways: false };
     }, { passive: true });
-    pdfStage.addEventListener("touchend", (e) => {
-      if (drawTool !== "select") return;
-      const diff = e.changedTouches[0].screenX - touchStartX;
-      // لا تقلب الصفحة أثناء التحريك داخل صفحة مكبّرة
-      if (Math.abs(diff) > 65 && pdfStage.scrollWidth <= pdfStage.clientWidth + 2) {
-        if (diff > 0) goNext(); // سحب لليمين يقلب التالية في القراءة العربية
-        else goPrev();
+    pdfStage.addEventListener("touchmove", (e) => {
+      if (!swipe) return;
+      if (e.touches.length > 1) return cancelSwipe();
+      const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+      if (!swipe.sideways) {
+        if (Math.hypot(dx, dy) < 18) return;
+        // الحركة المايلة أو العمودية لا تقلب
+        if (Math.abs(dx) < Math.abs(dy) * 2) { swipe = null; return; }
+        swipe.sideways = true;
       }
+      if (e.cancelable) e.preventDefault();
+      swipe.dx = dx;
+      dragPage(dx);
+    }, { passive: false });
+    pdfStage.addEventListener("touchend", () => {
+      if (!swipe) return;
+      const { dx, sideways } = swipe;
+      swipe = null;
+      if (!sideways) return;
+      const enough = Math.abs(dx) > Math.max(100, pdfStage.clientWidth * 0.33);
+      if (enough) turnPage(dx > 0 ? 1 : -1, dx); else settlePage(dx);
     }, { passive: true });
+    pdfStage.addEventListener("touchcancel", cancelSwipe, { passive: true });
 
     let drag = null;
     let dragged = false;
+    let lastPointer = "mouse";
     pdfStage.addEventListener("pointerdown", (e) => {
       dragged = false;
+      lastPointer = e.pointerType;
       if (drawTool !== "select" || e.pointerType !== "mouse" || e.button !== 0) return;
       drag = { x: e.clientX, y: e.clientY, left: pdfStage.scrollLeft, top: pdfStage.scrollTop };
       pdfStage.classList.add("dragging");
@@ -1797,8 +1851,8 @@
     pdfStage.addEventListener("click", (e) => {
       if (drawTool !== "select" || dragged) return;
       const x = e.clientX / window.innerWidth;
-      // الأطراف تقلب الصفحة (كتاب عربي: اليسار = التالية)، والوسط يظهر الأدوات
-      if (x < 0.22) goNext(); else if (x > 0.78) goPrev(); else toggleBars();
+      // بالماوس: الأطراف تقلب الصفحة. باللمس: الضغط يظهر الأدوات فقط
+      if (lastPointer === "mouse" && x < 0.22) goNext(); else if (lastPointer === "mouse" && x > 0.78) goPrev(); else toggleBars();
     });
 
     const moreModal = document.getElementById("moreModal");
@@ -2008,7 +2062,7 @@
       pdfLoading.textContent = "جاري تحميل الكتاب بدقة عالية...";
       setTool("select");
       document.body.classList.toggle("bars-hidden", document.body.classList.contains("theme-dark"));
-      if (document.body.classList.contains("theme-dark")) showToast("اضغط وسط الصفحة للأدوات");
+      if (document.body.classList.contains("theme-dark")) showToast("اضغط الصفحة للأدوات");
 
       try {
         let blob = await bookStore("readonly", s => s.get(fileId));
